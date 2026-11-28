@@ -83,8 +83,13 @@ impl LineEdit{
                     let _ = self.line.push('0');                               
                 },
             KeyName::E => if !self.line.contains('E') {                // Stops two E's being entered
-                                if self.line.len()<EDIT_LENGTH{         
-                                let _ = self.line.push('E');
+                // if self.line.len()<EDIT_LENGTH{         
+                //                 let _ = self.line.push('E');
+                if self.line.len()==0 {
+                    let _ = self.line.push('1');
+                }
+                if self.line.len()<EDIT_LENGTH{         
+                    let _ = self.line.push('E');
                 }
             },
             KeyName::PlusMinus =>  {       // If there's an E, change sign of what follows

@@ -7,7 +7,7 @@ use calculate::Calculate;
 
 use core::{cell::RefCell};
 use cortex_m::asm::delay;
-use crate::{keyboard::KeyName::Number0, stack::Stack};
+use crate::{keyboard::{KeyName::Number0, OTHER_OPERATOR_KEYS, UNARY_OPERATOR_KEYS}, stack::Stack};
 
 use {defmt_rtt as _, panic_probe as _};
 
@@ -180,6 +180,7 @@ async fn main (_spawner: Spawner) {
 
     // ******************************************************************************************** //
     state = State::Calculating;
+    let mut orange_shift_active = false;    // Orange shift key is active
 
     
     'outer: loop{
@@ -194,16 +195,21 @@ async fn main (_spawner: Spawner) {
             continue;
         }
 
+        if key == KeyName::Orange {
+            orange_shift_active = !orange_shift_active;
+            display.set_shift(orange_shift_active);
+        }
+
         if state != State::Entry {             
             if ENTER_AND_EDIT_ENTRY_MODE.contains(key) {
                 state = State::Entry;
+                Stack::push_x();
+                display.update_stack_display(None);
+
                 pico_led.set_level(Level::High);
                 line_edit.clear();
 
                 info!(">>>>  We're going to start number entry with {}",key);
-                // line_edit.process_number_keys(key);
-
-                // display.update_stack_display(line_edit.get_entry_line().into());
             }
         }
 
@@ -213,10 +219,10 @@ async fn main (_spawner: Spawner) {
 
         if state == State::Entry {
             if WORK_IN_ENTRY_MODE.contains(key) {
-                info!("HERE");
-                info!("Processing: {}", key);
+                // info!("HERE");
+                // info!("Processing: {}", key);
                 line_edit.process_number_keys(key);
-                info!("Now HERE");
+                // info!("Now HERE");
                 display.update_stack_display(line_edit.get_entry_line().into());
             } else {
                 info!("Leaving entry mode");
@@ -225,25 +231,29 @@ async fn main (_spawner: Spawner) {
                 let line = line_edit.value();
 
                 if line.is_some(){
-                    Stack::set_x(line.unwrap());
+                    Stack::set_x(line.unwrap());                    // Unwrap onto stack
                     // let x: f64 = Stack::get_all().0;
-                    info!("x is {}", Stack::get_all().0);
-                    stack::set_lastx(line.unwrap());
-                   
-                    match key {
-                        KeyName::Enter => Stack::push_x(),
-                        KeyName::Plus => calculate.process_binary_operator(KeyName::Plus),
-                        KeyName::Minus => calculate.process_binary_operator(KeyName::Minus),
-                        KeyName::Multiply => calculate.process_binary_operator(KeyName::Multiply),
-                        KeyName::Divide => calculate.process_binary_operator(KeyName::Divide),
-                        _ => {info!("Key: {} is not yet implemented",key)},
-                    }
+                    stack::set_lastx(line.unwrap());            // Unwrap inot last_x
                     display.update_stack_display(None);
                 }
-
-
             }
         }
+
+// I think state == State::Entry 
+        if state == State::Calculating{    
+            if BINARY_OPERATOR_KEYS.contains(key){
+                calculate.process_binary_operator(key);
+            } else if UNARY_OPERATOR_KEYS.contains(key){
+                calculate.process_unary_operator(key);
+            } else if OTHER_OPERATOR_KEYS.contains(key){
+                calculate.process_other_key(key)
+            } else {
+                info!("Key: {} is not implemented yet", key)
+            }
+            display.update_stack_display(None);
+
+        }
+    }
         
         
         
@@ -260,7 +270,6 @@ async fn main (_spawner: Spawner) {
         //         // Something else has come along to spoil the party
         //     }
         // }
-    }
 }
         
 

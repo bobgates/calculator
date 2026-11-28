@@ -9,7 +9,6 @@
 
 */
 
-
 use defmt::info;
 // use embassy_rp::pio::program::InSource::X;
 use core::f64;//, todo};
@@ -24,10 +23,13 @@ use embassy_time::Delay;
 use embedded_graphics::mono_font::MonoTextStyle;
 use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::{prelude::*};
-use embedded_graphics::text::Text;
+use embedded_graphics::{
+    text::Text,
+    primitives::{Line, PrimitiveStyle}
+};
 
 use heapless::{format, String}; 
-use crate::display::DisplayLine::T;
+// use crate::display::DisplayLine::T;
 // use crate::keyboard::KeyName;
 use crate::eng_fmt::FormatEng;
 use crate::line_edit::{EDIT_LENGTH};
@@ -93,6 +95,20 @@ impl DisplayStyle {
     }
 }
 
+pub struct Annunciators{
+    shift: bool
+}
+impl Annunciators {
+    pub fn new()->Self {
+        let mut shift = false;
+        Annunciators { shift }
+    }
+
+    pub fn set_shift(mut self, shift_on: bool){
+        self.shift = shift_on;
+    }
+}
+
 // #[derive(EnumSetType, Debug, Format)]
 // #[derive(Copy)]
 pub struct DisplayStruct <'a>{
@@ -105,6 +121,7 @@ pub struct DisplayStruct <'a>{
     eline : Option<String<EDIT_LENGTH>>,
     state: crate::State,
     on: bool,
+    annunciators: Annunciators,
     // pub stack_view: &'a mut DisplayStackView,
 }
 
@@ -126,7 +143,10 @@ info!("_____________________");
 
         display.flush().unwrap();       // Flushes internal buffer to the display
 
+        let annunciators = Annunciators::new();
+
         Self { 
+           
             display, 
             reset_pin,
             font,
@@ -136,14 +156,17 @@ info!("_____________________");
             eline: None,
             state: Calculating,
             on: true,
+            annunciators,
             // stack_view: stack_view,
         }
     }
-
-   // Converts an f64 into a string with the correct number of significant figures, 
-   // and returns the position of the 'E' if it is present    
+   
     pub fn set_number_style(&mut self, ds: DisplayStyle){
         self.number_style = ds;
+    }
+
+    pub fn set_shift(&mut self, shift: bool){
+        self.annunciators.shift = shift;
     }
 
     pub fn set_on(&mut self, on: bool) {
@@ -182,7 +205,7 @@ info!("_____________________");
     /// update_stack_display();
     /// ```
  
-    pub fn update_stack_display(&mut self, entry_line: Option<String<EDIT_LENGTH>>) {
+    pub fn update_stack_display(&mut self, entry_line: Option<String<EDIT_LENGTH>> ) {
         
         self.display.clear(BinaryColor::Off);        
 
@@ -198,9 +221,24 @@ info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, 
         let z_str = num_to_string(ds, &st.2);
         self.draw_one_line(Some(z_str),DisplayLine::Z );            
         let t_str = num_to_string(ds, &st.3);
-        self.draw_one_line(Some(t_str),DisplayLine::T );            
+        self.draw_one_line(Some(t_str),DisplayLine::T );    
 
-        let mut x_str: String<EDIT_LENGTH> = String::new();
+        if self.annunciators.shift {    
+            Line::new(Point::new(25,4), Point::new(12,4))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
+                .draw(&mut self.display);
+            Line::new(Point::new(25,4), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
+                .draw(&mut self.display);
+            Line::new(Point::new(22,2), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+                .draw(&mut self.display);
+            Line::new(Point::new(27,2), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+                .draw(&mut self.display);
+        }
+
+        let mut x_str: String<EDIT_LENGTH>;// = String::new();
         if entry_line.is_some(){ // We have a string already
             // info!("--- in update_stack_display: entry_line is some: ");
             x_str = entry_line.unwrap();
@@ -217,14 +255,6 @@ info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, 
         self.display.flush().unwrap();          
         
     }
-
-
-        // info!("about to draw one line into x");
-        // self.draw_one_line(Some(x_str), DisplayLine::X );
-       // Flushes internal buffer to the display
-
-    
-
 
     // returns string with letter replaced. Used to replace E with a space
     // and vice_versa
@@ -265,21 +295,13 @@ info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, 
     /// ```
     /// self.draw_one_line(Some(y_str),  DisplayLine::Y );   
     /// ```
-    pub fn draw_one_line(&mut self, entry_line: Option<String<EDIT_LENGTH>>, target: DisplayLine){   // e_pos: Option<i32>,
-  
-        // info!("In draw_one_line");
-
+    pub fn draw_one_line(&mut self, entry_line: Option<String<EDIT_LENGTH>>, target: DisplayLine){   
         if entry_line.is_none(){
             info!("entry_line is none in dislay.draw_one_line");
             return;
         }
 
         let line = entry_line.unwrap();
-        
-        // info!("entry line is: {}", line);
-        // for (i, c) in line.chars().enumerate(){
-        //     info!("{}-{}", i,c);
-        // }
 
         let (letter, label_bottom, number_bottom)  = match target {
             DisplayLine::X => {("x", LABEL_BOTTOM, NUMBER_BOTTOM)},
@@ -290,7 +312,6 @@ info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, 
 
         let (line, e_pos) = self.replace_letter(&line , 'E', ' ');
 
-        //info!(" epos in draw_one_line {}",e_pos);
 
         // let line = line.clone();
         let _= Text::new(letter, Point::new(NAME_LEFT, label_bottom), self.stack_names_font).draw(&mut self.display);
@@ -358,9 +379,7 @@ pub fn num_to_string(number_style: DisplayStyle, number: &f64 )->String<EDIT_LEN
         match number_style {
             DisplayStyle::E(sf) => {
                 a = number.format_eng(Some(sf));//.unwrap();
-
                 let mut b: String<EDIT_LENGTH>=String::new();
-;
                 for (l, c) in a.chars().enumerate(){
                     if c == 'e' {
                         b.push(' ').unwrap();

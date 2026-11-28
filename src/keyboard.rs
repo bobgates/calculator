@@ -5,6 +5,8 @@ use embassy_time::Timer;
 use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
 
 use enumset::{enum_set, EnumSet, EnumSetType};
+
+use crate::keyboard::KeyName::{PlusMinus, XswapY};
 // use crate::enum_dispatch;   - used for dynamic dispatch of enums, but not needed here YET
 
 // use std::ops::{Index, IndexMut};
@@ -98,6 +100,15 @@ static ROW_COL_MAP: [[KeyName; 6]; 8] = [
 pub const BINARY_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
     KeyName::Plus | KeyName::Minus | KeyName::Multiply | 
     KeyName::Divide 
+);
+
+pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
+    KeyName::Ln | KeyName::Invert | KeyName::Sqrt | KeyName::Log | //................. Keep going...
+    KeyName::Sin | KeyName::Cos | KeyName::Tan | PlusMinus 
+);
+
+pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
+    KeyName::RollDown | XswapY
 );
 
 pub struct Keyboard{

@@ -2,8 +2,9 @@
 use core::panic;
 use defmt::info;
 
-use crate::keyboard::KeyName;
-use crate::keyboard::BINARY_OPERATOR_KEYS;
+use crate::keyboard::{KeyName, OTHER_OPERATOR_KEYS};
+use crate::keyboard::{BINARY_OPERATOR_KEYS, UNARY_OPERATOR_KEYS};
+use libm::{ceil, cos, fabs, floor, fmod, log, log10, pow, round, sin, sqrt, tan};
 use crate::stack::Stack;
 use crate::stack::STACK;
 
@@ -76,27 +77,6 @@ impl <'a>Calculate{
          }
     }
 
-
-    // pub fn function_key(&mut self, key: KeyName){
-    //     info!("function_key: {}", key);    
-    //     let mut stack  = Stack::fetch_all();
-
-    //     match key{
-    //         KeyName::Plus => {
-    //             info!("In the process of the Plus key");
-    //             stack.0 = stack.1 + stack.0;
-    //             stack.1 = stack.2;
-    //             stack.2 = stack.3;
-    //             Stack::set_all(stack.0, stack.1, stack.2, stack.3, true, 0);  
-    //             info!("In Plus: x = {}, y = {}, z = {}, t = {}, after", stack.0, stack.1, stack.2, stack.3);
-
-    //         },
-    //         _ => {info!("\t\tI don't yet know how to process {}", key)}
-    //     }  
-    // }
-
-
-
     pub fn process_binary_operator(&mut self, key: KeyName){      // puts result on s tack
         info!("process_calculate_key: {}", key);    
 
@@ -122,49 +102,48 @@ impl <'a>Calculate{
 
             Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);
             return;
-        } else if key == KeyName::RollDown{
-            info!("Rolling down");
-            let s: f64 = stack.0;
-            stack.0 = stack.1;
-            stack.1 = stack.2;
-            stack.2 = stack.3;
-            stack.3 = s;
-            Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);  
-        }
-
-
-        // Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5); 
-
-        // match key{
-        //     KeyName::Plus => {
-        //         // binary_operator(+){
-
-        //         info!("In the process of the Plus key");
-        //         stack.0 = stack.1 + stack.0;
-        //         stack.1 = stack.2;
-        //         stack.2 = stack.3;
-        //         Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);  
-
-
-        //         // if the line_edit buffer has something in it
-        //         // convert it to a number and put it on the stack
-
-        //         // if the line_edit buffer doesn't have something in
-        //         // it, just push x, so x's value appears in x position
-        //         // and y position.
-
-
-        //         // On enter - convert line to number
-        //         // Put number in stack.x
-        //         // Push number onto stack. -- That's what happens with
-        //         //                          enter - two copies of line 
-        //         //                             on stack.
-        //         // self.stack.push_x();
-        //     },
-            
-        //     _ => {info!("\t\tI don't yet know how to process {:?}", key)}
-        // }  
-        info!("x = {}, y = {}, z = {}, t = {}, after", stack.0, stack.1, stack.2, stack.3);
+        } //else if key == KeyName::RollDown{
+        //     info!("Rolling down");
+        //     let s: f64 = stack.0;
+        //     stack.0 = stack.1;
+        //     stack.1 = stack.2;
+        //     stack.2 = stack.3;
+        //     stack.3 = s;
+        //     Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);  
+        // }
+ 
+        // info!("x = {}, y = {}, z = {}, t = {}, after", stack.0, stack.1, stack.2, stack.3);
         
+    }
+    pub fn process_unary_operator(&mut self, key: KeyName){
+        info!("Process unary operator: {}", key);
+        if UNARY_OPERATOR_KEYS.contains(key) {
+            let x = Stack::get_x();
+            let result = match key{
+                KeyName::Ln => log(x),
+                KeyName::Log => log10(x),
+                KeyName::Invert =>  1.0/x,
+                KeyName::Sqrt => sqrt(x),
+                KeyName::Cos => cos(x),
+                KeyName::Sin => sin(x),
+                KeyName::Tan => tan(x),
+                KeyName::PlusMinus => -x,
+                _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
+            };
+            Stack::set_x(result);
+
+        };     
+    }
+
+    pub fn process_other_key(&mut self, key: KeyName){
+        info!("Processing other key {}", key);
+        if OTHER_OPERATOR_KEYS.contains(key){
+            match key {
+                KeyName::RollDown => Stack::roll_down(),
+                KeyName::XswapY => Stack::swapxy(),
+                _ => panic!("process_calculate_key: unknown other key: {:?}", key),
+            };
+            
+        }
     }
 }

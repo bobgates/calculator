@@ -76,6 +76,17 @@ impl Stack {
         let stack = STACK.lock();//.get_all();
         Stack( x, y, z, t, changed, index )
      }
+
+     // Rolls the whole stack down and moves x into t position
+     pub fn roll_down(){
+        let mut stack = STACK.lock();//.fetch_all();
+
+        let w: f64 = stack.0;
+        stack.0 = stack.1;
+        stack.1 = stack.2;
+        stack.2 = stack.3;
+        stack.3 = w;
+     }
     
     pub fn push( x: f64) {
         let mut stack = STACK.lock();//.fetch_all();
@@ -104,6 +115,11 @@ impl Stack {
     pub fn set_x(x: f64){
         let mut stack = STACK.lock();//.fetch_all();
         stack.0 = x;
+    }
+
+    pub fn get_x()->f64{
+        let stack = STACK.lock();//.fetch_all();
+        stack.0 
     }
 
     pub fn enter_push( x: f64) {
@@ -150,7 +166,7 @@ impl Stack {
         stack.5 = index;
     }
 
-    pub fn swapxy(&mut self){
+    pub fn swapxy(){
         let mut stack = Stack::get_all();
         let temp = stack.0;
         stack.0 = stack.1;
