@@ -77,7 +77,7 @@ pub enum KeyName{
     BST,   Solver,   Integrate,   Matrix,   Stat,
     Alpha,  LastX,   Modes,   Disp,   Clear,
     Complex,   Percent,   Pi,   ASin,   ACos,   ATan,
-    SigmaMinus,   YtoX,   XSquard,   TenToX,   EtoX,   GTO,
+    SigmaMinus,   YtoX,   XSquared,   TenToX,   EtoX,   GTO,
     Fn7,   Fn8,   Fn9,   Fn10,   Fn11,   Fn12  
 }
 
@@ -116,7 +116,7 @@ static SHIFTED_ROW_COL_MAP: [[KeyName; 6]; 8] = [
     [KeyName::Up, KeyName::Solver, KeyName::Integrate, KeyName::Error, KeyName::Matrix, KeyName::Stat],
     [KeyName::Alpha, KeyName::Alpha, KeyName::LastX, KeyName::Modes, KeyName::Disp, KeyName::Clear],
     [KeyName::Complex, KeyName::Percent, KeyName::Pi, KeyName::ASin, KeyName::ACos, KeyName::ATan],
-    [KeyName::SigmaMinus, KeyName::YtoX, KeyName::XSquard, KeyName::TenToX, KeyName::EtoX, KeyName::GTO],
+    [KeyName::SigmaMinus, KeyName::YtoX, KeyName::XSquared, KeyName::TenToX, KeyName::EtoX, KeyName::GTO],
     [KeyName::Fn7, KeyName::Fn8, KeyName::Fn9, KeyName::Fn10, KeyName::Fn11, KeyName::Fn12]
 ];
 
@@ -127,7 +127,8 @@ pub const BINARY_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
 
 pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
     KeyName::Ln | KeyName::Invert | KeyName::Sqrt | KeyName::Log | //................. Keep going...
-    KeyName::Sin | KeyName::Cos | KeyName::Tan | KeyName::PlusMinus | KeyName::TenToX
+    KeyName::Sin | KeyName::Cos | KeyName::Tan | KeyName::Pi | KeyName::PlusMinus | 
+    KeyName::TenToX | KeyName::XSquared
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
@@ -186,17 +187,18 @@ impl Keyboard {
         if down_count == 1 {                            // Only one key is pressed, so we can identify it
             let key = if self.shifted {
                 info!("Setting 2nd mode__________________");
+                self.annunciators.set_shift(true);
                 Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
             } else {
+                self.annunciators.set_shift(false);
                 Some( ROW_COL_MAP[n_row][n_col])
             };
             
             
-            if key == Some(KeyName::Orange){
-                self.shifted = !self.shifted               
-            }
-
-
+            // if key == Some(KeyName::Orange){
+            //     self.shifted = !self.shifted;  
+            //     self.annunciators.set_shift(self.shifted);
+            // }
 
             if self.current_key == key {
                     return None;        // Need to unpress key before pressing again to get two keys

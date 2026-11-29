@@ -1,4 +1,5 @@
 // #![no_std]
+use core::f64::consts::PI;
 use core::panic;
 use defmt::info;
 
@@ -119,10 +120,13 @@ impl <'a>Calculate{
                 KeyName::Invert =>  1.0/x,
                 KeyName::Ln => log(x),
                 KeyName::Log => log10(x),
+                KeyName::Pi => PI,
                 KeyName::PlusMinus => -x,
                 KeyName::Sin => sin(x),
                 KeyName::Sqrt => sqrt(x),
-                KeyName::Tan => tan(x),            
+                KeyName::Tan => tan(x),    
+                KeyName::TenToX => pow(10.0,x),     
+                KeyName::XSquared  => pow(x, 2.0f64),
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             };
             Stack::set_x(result);

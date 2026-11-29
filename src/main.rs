@@ -192,6 +192,7 @@ async fn main (_spawner: Spawner) {
         info!("Key pressed {}", key);
         if orange_shift_active {
             orange_shift_active = false;
+            info!("              Orange off");
         } else {
             if key == KeyName::Orange {
                 orange_shift_active = true;
