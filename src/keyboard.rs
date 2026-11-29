@@ -1,12 +1,15 @@
 use defmt::Format;//{info, /*error, info, println, warn,*/ Format};
-// use defmt::info;
+use defmt::info;
 
 use embassy_time::Timer;
 use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
 
 use enumset::{enum_set, EnumSet, EnumSetType};
 
-use crate::keyboard::KeyName::{PlusMinus, XswapY};
+use crate::display::Annunciators;
+
+use crate::keyboard;
+use crate::keyboard::KeyName::{Orange, PlusMinus, XswapY};
 // use crate::enum_dispatch;   - used for dynamic dispatch of enums, but not needed here YET
 
 // use std::ops::{Index, IndexMut};
@@ -59,7 +62,7 @@ pub enum KeyName{
     Up,
     Down,       
     Orange,     //35
-    OnOff,
+    Exit,
     DecimalPoint,
     RunStop,
     Plus,       
@@ -67,6 +70,15 @@ pub enum KeyName{
     Divide,
     Multiply,
     Error,
+// Second functions follow:
+    OnOff, TopFn,   Show,  Program,    Catalog,
+    Assign,   Custom,       PgmFcn,   Print,
+    SST,   Base,   Convert,  Flags,   Prob,
+    BST,   Solver,   Integrate,   Matrix,   Stat,
+    Alpha,  LastX,   Modes,   Disp,   Clear,
+    Complex,   Percent,   Pi,   ASin,   ACos,   ATan,
+    SigmaMinus,   YtoX,   XSquard,   TenToX,   EtoX,   GTO,
+    Fn7,   Fn8,   Fn9,   Fn10,   Fn11,   Fn12  
 }
 
 pub const ENTER_AND_EDIT_ENTRY_MODE: EnumSet<KeyName> = enum_set!(
@@ -77,7 +89,7 @@ pub const ENTER_AND_EDIT_ENTRY_MODE: EnumSet<KeyName> = enum_set!(
     KeyName::E );
 
 pub const WORK_IN_ENTRY_MODE: EnumSet<KeyName> = enum_set!( 
-    KeyName::PlusMinus | KeyName::Back |
+    KeyName::PlusMinus | KeyName::Back | KeyName::Orange |
     KeyName::Number0 | KeyName::Number1 | KeyName::Number2 |    // These all work in stack mode
     KeyName::Number3 |  KeyName::Number4 |  KeyName::Number5 |  // when you're in number entry mode
     KeyName::Number6 |  KeyName::Number7 |  KeyName::Number8 |  
@@ -87,7 +99,7 @@ pub const WORK_IN_ENTRY_MODE: EnumSet<KeyName> = enum_set!(
 
 
 static ROW_COL_MAP: [[KeyName; 6]; 8] = [
-    [KeyName::OnOff, KeyName::Number0, KeyName::DecimalPoint, KeyName::Error,  KeyName::RunStop, KeyName::Plus],
+    [KeyName::Exit, KeyName::Number0, KeyName::DecimalPoint, KeyName::Error,  KeyName::RunStop, KeyName::Plus],
     [KeyName::Orange, KeyName::Number1, KeyName::Number2, KeyName::Error,  KeyName::Number3, KeyName::Minus],
     [KeyName::Down, KeyName::Number4, KeyName::Number5, KeyName::Error,  KeyName::Number6,KeyName::Multiply],
     [KeyName::Up, KeyName::Number7, KeyName::Number8, KeyName::Error, KeyName::Number9, KeyName::Divide],
@@ -97,40 +109,55 @@ static ROW_COL_MAP: [[KeyName; 6]; 8] = [
     [KeyName::Fn1, KeyName::Fn2, KeyName::Fn3, KeyName::Fn4, KeyName::Fn5, KeyName::Fn6]
 ];
 
+static SHIFTED_ROW_COL_MAP: [[KeyName; 6]; 8] = [
+    [KeyName::OnOff, KeyName::TopFn, KeyName::Show, KeyName::Error, KeyName::Program,  KeyName::Catalog],
+    [KeyName::Orange, KeyName::Assign, KeyName::Custom, KeyName::Error,  KeyName::PgmFcn, KeyName::Print],
+    [KeyName::Down, KeyName::Base, KeyName::Convert, KeyName::Error,  KeyName::Flags, KeyName::Prob],
+    [KeyName::Up, KeyName::Solver, KeyName::Integrate, KeyName::Error, KeyName::Matrix, KeyName::Stat],
+    [KeyName::Alpha, KeyName::Alpha, KeyName::LastX, KeyName::Modes, KeyName::Disp, KeyName::Clear],
+    [KeyName::Complex, KeyName::Percent, KeyName::Pi, KeyName::ASin, KeyName::ACos, KeyName::ATan],
+    [KeyName::SigmaMinus, KeyName::YtoX, KeyName::XSquard, KeyName::TenToX, KeyName::EtoX, KeyName::GTO],
+    [KeyName::Fn7, KeyName::Fn8, KeyName::Fn9, KeyName::Fn10, KeyName::Fn11, KeyName::Fn12]
+];
+
 pub const BINARY_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
     KeyName::Plus | KeyName::Minus | KeyName::Multiply | 
-    KeyName::Divide 
+    KeyName::Divide | KeyName::YtoX
 );
 
 pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
     KeyName::Ln | KeyName::Invert | KeyName::Sqrt | KeyName::Log | //................. Keep going...
-    KeyName::Sin | KeyName::Cos | KeyName::Tan | PlusMinus 
+    KeyName::Sin | KeyName::Cos | KeyName::Tan | KeyName::PlusMinus | KeyName::TenToX
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
-    KeyName::RollDown | XswapY
+    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange 
 );
 
 pub struct Keyboard{
     rows: [Input<'static>; 8],
     cols: [Output<'static>; 6],
+    shifted: bool,
     current_key: Option<KeyName>,
+    annunciators: Annunciators,
 }
 
 impl Keyboard {
-    pub fn new( row_pins: [Input<'static>; 8], col_pins: [Output<'static>; 6], ) -> Self {
-        
-        
-        
+    pub fn new( row_pins: [Input<'static>; 8], col_pins: [Output<'static>; 6], ) -> Self {       
         Self {
             rows: row_pins,
             cols: col_pins,
+            shifted: false,
             current_key: None,
+            annunciators: Annunciators::new(),
         }
     }
     
-    // Scans the hardware and returns a key, mapped as defined above
-    // if one has been pressed, else None
+    pub fn is_shifted(&self)->bool{
+        self.shifted
+    }
+
+ //******************************************************************************** */
     pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
 // info!("In kbd scan");
 
@@ -142,19 +169,14 @@ impl Keyboard {
             Timer:: after_millis(3).await;   
 
             col.set_high();
-// info!("Col {} set high", nc);
             for (nr, row) in self.rows.iter().enumerate()  {
-                    if row.is_high() {
-                    down_count += 1;
-                    // n_true_rows += 1;
-                    // info!("{} rows true", n_true_rows); 
+                if row.is_high() {
+                    down_count += 1; 
                     n_row = nr;
                     n_col = nc;
                 }        
             }
             col.set_low();
-// info!("Col {} set low", nc);
-
         }
         if down_count == 0 {
             self.current_key = None;
@@ -162,8 +184,20 @@ impl Keyboard {
         }
 
         if down_count == 1 {                            // Only one key is pressed, so we can identify it
-//info!("Key {:?} pressed", ROW_COL_MAP[n_row][n_col]);
-            let key = Some( ROW_COL_MAP[n_row][n_col]);
+            let key = if self.shifted {
+                info!("Setting 2nd mode__________________");
+                Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+            } else {
+                Some( ROW_COL_MAP[n_row][n_col])
+            };
+            
+            
+            if key == Some(KeyName::Orange){
+                self.shifted = !self.shifted               
+            }
+
+
+
             if self.current_key == key {
                     return None;        // Need to unpress key before pressing again to get two keys
             } else {
@@ -178,8 +212,6 @@ impl Keyboard {
     }
 
 }
-
-
 
 
 #[unsafe(link_section = ".bi_entries")]

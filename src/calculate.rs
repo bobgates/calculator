@@ -4,11 +4,13 @@ use defmt::info;
 
 use crate::keyboard::{KeyName, OTHER_OPERATOR_KEYS};
 use crate::keyboard::{BINARY_OPERATOR_KEYS, UNARY_OPERATOR_KEYS};
-use libm::{ceil, cos, fabs, floor, fmod, log, log10, pow, round, sin, sqrt, tan};
+// use crate::keyboard::
+use libm::{ceil, cos, exp, fabs, floor, fmod, log, log10, pow, round, sin, sqrt, tan};
 use crate::stack::Stack;
 use crate::stack::STACK;
 
 pub struct Calculate {//<'a>
+    // orange: bool
     // temp_stack = 
 
     // stack: &'a mut [f64;4],
@@ -20,7 +22,7 @@ impl <'a>Calculate{
 
     pub fn new()->Self{
         Self{
-            // stack: stack,    
+            // orange: false,    
         }
     }
 
@@ -92,6 +94,7 @@ impl <'a>Calculate{
                 KeyName::Minus => y - x,
                 KeyName::Multiply => y * x,
                 KeyName::Divide => y / x,
+                KeyName::YtoX => pow(y,x),
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             }; 
             info!("BINARY_OPERATOR_KEYS Result = {}", result);
@@ -102,32 +105,24 @@ impl <'a>Calculate{
 
             Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);
             return;
-        } //else if key == KeyName::RollDown{
-        //     info!("Rolling down");
-        //     let s: f64 = stack.0;
-        //     stack.0 = stack.1;
-        //     stack.1 = stack.2;
-        //     stack.2 = stack.3;
-        //     stack.3 = s;
-        //     Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);  
-        // }
- 
-        // info!("x = {}, y = {}, z = {}, t = {}, after", stack.0, stack.1, stack.2, stack.3);
+        } 
         
     }
     pub fn process_unary_operator(&mut self, key: KeyName){
         info!("Process unary operator: {}", key);
         if UNARY_OPERATOR_KEYS.contains(key) {
             let x = Stack::get_x();
+
             let result = match key{
+                KeyName::Cos => cos(x),
+                KeyName::EtoX => exp(x),
+                KeyName::Invert =>  1.0/x,
                 KeyName::Ln => log(x),
                 KeyName::Log => log10(x),
-                KeyName::Invert =>  1.0/x,
-                KeyName::Sqrt => sqrt(x),
-                KeyName::Cos => cos(x),
-                KeyName::Sin => sin(x),
-                KeyName::Tan => tan(x),
                 KeyName::PlusMinus => -x,
+                KeyName::Sin => sin(x),
+                KeyName::Sqrt => sqrt(x),
+                KeyName::Tan => tan(x),            
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             };
             Stack::set_x(result);
@@ -140,8 +135,10 @@ impl <'a>Calculate{
         if OTHER_OPERATOR_KEYS.contains(key){
             match key {
                 KeyName::RollDown => Stack::roll_down(),
+                // KeyName::Orange => {self.orange = !self.orange; info!("*.     self.orange: {} ", self.orange);},
                 KeyName::XswapY => Stack::swapxy(),
-                _ => panic!("process_calculate_key: unknown other key: {:?}", key),
+                // _ => panic!("process_calculate_key: unknown other key: {:?}", key),
+                _=> info!("////////////// other key: {}", key),
             };
             
         }

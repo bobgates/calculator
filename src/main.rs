@@ -189,15 +189,19 @@ async fn main (_spawner: Spawner) {
             Some(k) => k,
             None => continue,
         }; 
+        info!("Key pressed {}", key);
+        if orange_shift_active {
+            orange_shift_active = false;
+        } else {
+            if key == KeyName::Orange {
+                orange_shift_active = true;
+                info!("              Orange on");
+            }
+        }
         
         if key == KeyName::OnOff {
             display.set_on(!display.is_on());
             continue;
-        }
-
-        if key == KeyName::Orange {
-            orange_shift_active = !orange_shift_active;
-            display.set_shift(orange_shift_active);
         }
 
         if state != State::Entry {             
@@ -219,10 +223,7 @@ async fn main (_spawner: Spawner) {
 
         if state == State::Entry {
             if WORK_IN_ENTRY_MODE.contains(key) {
-                // info!("HERE");
-                // info!("Processing: {}", key);
                 line_edit.process_number_keys(key);
-                // info!("Now HERE");
                 display.update_stack_display(line_edit.get_entry_line().into());
             } else {
                 info!("Leaving entry mode");
@@ -232,14 +233,12 @@ async fn main (_spawner: Spawner) {
 
                 if line.is_some(){
                     Stack::set_x(line.unwrap());                    // Unwrap onto stack
-                    // let x: f64 = Stack::get_all().0;
-                    stack::set_lastx(line.unwrap());            // Unwrap inot last_x
+                    stack::set_lastx(line.unwrap());            // Unwrap into last_x as well
                     display.update_stack_display(None);
                 }
             }
         }
 
-// I think state == State::Entry 
         if state == State::Calculating{    
             if BINARY_OPERATOR_KEYS.contains(key){
                 calculate.process_binary_operator(key);
@@ -247,46 +246,22 @@ async fn main (_spawner: Spawner) {
                 calculate.process_unary_operator(key);
             } else if OTHER_OPERATOR_KEYS.contains(key){
                 calculate.process_other_key(key)
+            } else if key == KeyName::Enter{
+                let s = Stack::get_all();
+                // info!("stack: x = {}, y = {}, z = {}, t = {}", s.0, s.1, s.2, s.3 );
+                Stack::push_x();
+                display.update_stack_display(None);
             } else {
                 info!("Key: {} is not implemented yet", key)
             }
             display.update_stack_display(None);
-
         }
     }
         
-        
-        
-        // else { // State is Entry
-        //     if WORK_IN_ENTRY_MODE.contains(key) || ENTER_AND_EDIT_ENTRY_MODE.contains(key) {
-        //         info!(">>>> We're in entry mode processing {}", key);
-        //         line_edit.process_number_keys(key);
-        //         line_edit.value();
-        //         display.update_stack_display(line_edit.get_entry_line().into());
-        //     } else {
-        //         state = State::Calculating;
-        //         display.update_stack_display(None);
-        //         info!("Going to calculate");
-        //         // Something else has come along to spoil the party
-        //     }
-        // }
 }
         
 
-
-
-
-
-
-
-
-
-
-
-
 /* 
-
-
         info!("Outside inner loop, key is {}", key);
 
         'inner: loop {

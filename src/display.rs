@@ -95,12 +95,13 @@ impl DisplayStyle {
     }
 }
 
+#[derive(Copy, Clone)]
 pub struct Annunciators{
     shift: bool
 }
 impl Annunciators {
     pub fn new()->Self {
-        let mut shift = false;
+        let shift = false;
         Annunciators { shift }
     }
 
