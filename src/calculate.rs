@@ -6,7 +6,7 @@ use defmt::info;
 use crate::keyboard::{KeyName, OTHER_OPERATOR_KEYS};
 use crate::keyboard::{BINARY_OPERATOR_KEYS, UNARY_OPERATOR_KEYS};
 // use crate::keyboard::
-use libm::{ceil, cos, exp, fabs, floor, fmod, log, log10, pow, round, sin, sqrt, tan};
+use libm::{ceil, acos, cos, exp, fabs, floor, fmod, log, log10, pow, round, asin, sin, sqrt, atan, tan};
 use crate::stack::Stack;
 use crate::stack::STACK;
 
@@ -96,6 +96,7 @@ impl <'a>Calculate{
                 KeyName::Multiply => y * x,
                 KeyName::Divide => y / x,
                 KeyName::YtoX => pow(y,x),
+                KeyName::Percent => y/100.0*x,
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             }; 
             info!("BINARY_OPERATOR_KEYS Result = {}", result);
@@ -115,7 +116,9 @@ impl <'a>Calculate{
             let x = Stack::get_x();
 
             let result = match key{
+                KeyName::Back => 0.0,
                 KeyName::Cos => cos(x),
+                KeyName::ACos => acos(x),
                 KeyName::EtoX => exp(x),
                 KeyName::Invert =>  1.0/x,
                 KeyName::Ln => log(x),
@@ -123,8 +126,10 @@ impl <'a>Calculate{
                 KeyName::Pi => PI,
                 KeyName::PlusMinus => -x,
                 KeyName::Sin => sin(x),
+                KeyName::ASin => asin(x),
                 KeyName::Sqrt => sqrt(x),
                 KeyName::Tan => tan(x),    
+                KeyName::ATan => atan(x),    
                 KeyName::TenToX => pow(10.0,x),     
                 KeyName::XSquared  => pow(x, 2.0f64),
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),

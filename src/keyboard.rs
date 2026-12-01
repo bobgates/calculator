@@ -9,6 +9,7 @@ use enumset::{enum_set, EnumSet, EnumSetType};
 use crate::display::Annunciators;
 
 use crate::keyboard;
+use crate::display;
 use crate::keyboard::KeyName::{Orange, PlusMinus, XswapY};
 // use crate::enum_dispatch;   - used for dynamic dispatch of enums, but not needed here YET
 
@@ -122,13 +123,15 @@ static SHIFTED_ROW_COL_MAP: [[KeyName; 6]; 8] = [
 
 pub const BINARY_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
     KeyName::Plus | KeyName::Minus | KeyName::Multiply | 
-    KeyName::Divide | KeyName::YtoX
+    KeyName::Divide | KeyName::YtoX | KeyName::Percent
 );
 
 pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
     KeyName::Ln | KeyName::Invert | KeyName::Sqrt | KeyName::Log | //................. Keep going...
-    KeyName::Sin | KeyName::Cos | KeyName::Tan | KeyName::Pi | KeyName::PlusMinus | 
-    KeyName::TenToX | KeyName::XSquared
+    KeyName::Sin | KeyName::Cos | KeyName::Tan |
+    KeyName::ASin | KeyName::ACos | KeyName::ATan |
+    KeyName::Pi | KeyName::PlusMinus | 
+    KeyName::TenToX | KeyName::XSquared | KeyName::Back
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
@@ -166,6 +169,9 @@ impl Keyboard {
         let mut n_row = 0;
         let mut n_col = 0;
         
+        // Scan the keyboard column at a time, looking to see which row button is
+        // set high by a column. Count the number of times this happens to reject
+        // multi-key pileups:
         for (nc, col) in self.cols.iter_mut().enumerate() {
             Timer:: after_millis(3).await;   
 
@@ -179,41 +185,42 @@ impl Keyboard {
             }
             col.set_low();
         }
-        if down_count == 0 {
-            self.current_key = None;
+        if down_count != 1 {          // If none or more than one key are pressed, ignore
+            self.current_key=None;
             return None;    
         }
 
-        if down_count == 1 {                            // Only one key is pressed, so we can identify it
-            let key = if self.shifted {
-                info!("Setting 2nd mode__________________");
-                self.annunciators.set_shift(true);
-                Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
-            } else {
-                self.annunciators.set_shift(false);
-                Some( ROW_COL_MAP[n_row][n_col])
-            };
-            
-            
-            // if key == Some(KeyName::Orange){
-            //     self.shifted = !self.shifted;  
-            //     self.annunciators.set_shift(self.shifted);
-            // }
+        // At this point, we have a unique key, a row and column.
+        // Only one key is pressed, so we can identify it uniquely
+        // if it is Orange, then set shifted
 
-            if self.current_key == key {
-                    return None;        // Need to unpress key before pressing again to get two keys
-            } else {
-                self.current_key = key;
-                return match key{
-                    None => None,
-                    Some(key)=> Some(key)
-                }
-            }
+        // Then pick the keyboard mapping depending on
+        // whether it is shifted or not
+        let key = if self.shifted {
+            info!("Fetching SHIFTED key__________________");        
+            Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+        } else {
+            info!("Fetching unshifted key________________");        
+            Some( ROW_COL_MAP[n_row][n_col])
+        };
+            
+
+        if key == Some(KeyName::Orange){            // Save the shifted state and return none
+            self.shifted = !self.shifted;  
+            self.annunciators.set_shift(self.shifted);
+            return None;
         }
-        None
-    }
-
+            
+        if self.current_key == key {
+            return None;        // Need to unpress key before pressing again to get two keys
+        } else {
+            self.current_key = key;
+            info!("Returning {}", key);
+            return key;
+        }
+    }     
 }
+
 
 
 #[unsafe(link_section = ".bi_entries")]

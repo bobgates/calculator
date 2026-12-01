@@ -96,13 +96,20 @@ impl DisplayStyle {
 }
 
 #[derive(Copy, Clone)]
+pub enum AngleType{
+    Degrees, Radians, Gradians
+}
+
+#[derive(Copy, Clone)]
 pub struct Annunciators{
-    shift: bool
+    shift: bool,
+    angle_type: AngleType
 }
 impl Annunciators {
     pub fn new()->Self {
         let shift = false;
-        Annunciators { shift }
+        let angle:
+        // Annunciators { shift , angle}
     }
 
     pub fn set_shift(mut self, shift_on: bool){
@@ -139,8 +146,8 @@ impl <'a> DisplayStruct <'a>{
         
         display.reset(&mut reset_pin, &mut Delay).unwrap();
 
-info!("In display at startup");
-info!("_____________________");
+// info!("In display at startup");
+// info!("_____________________");
 
         display.flush().unwrap();       // Flushes internal buffer to the display
 
@@ -214,7 +221,7 @@ info!("_____________________");
         
         let st = Stack::get_all(); // This doesn't get numbers in current entry...
 
-info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, st.2, st.3, st.4);
+//info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, st.2, st.3, st.4);
 
 
         let y_str = num_to_string(ds, &st.1);
@@ -244,11 +251,10 @@ info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, 
             // info!("--- in update_stack_display: entry_line is some: ");
             x_str = entry_line.unwrap();
             
-            for c in x_str.chars() {
-                info!("x_str: {}",c);
-            }
+            // for c in x_str.chars() {
+            //     info!("x_str: {}",c);
+            // }
             let _ = x_str.push('_');
-            // info!("--- leaving usd");
         } else {
             x_str = num_to_string(ds, &st.0);
         }

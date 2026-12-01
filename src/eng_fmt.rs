@@ -115,10 +115,13 @@ pub fn format_eng(x: f64, sf: Option<usize>) -> String<EDIT_LENGTH>  {
     // x_base = (x_base * 10_f64.powi(exp)).round() * 10_f64.powi(-exp);
     x_base = round(x_base * pow(10_f64, exp as f64)) * pow(10_f64, -exp as f64);
 
-    match exp_eng {
-        _ if (0..=2).contains(&exp_eng) => format!("{x_base:.*}", n_dec.max(0) as usize).unwrap(),
-        _ => format!("{x_base:.*}E{}", n_dec.max(0) as usize, exp_eng).unwrap(),
-    }
+    // The commented-out code below removes E0 if that's what it should be. 
+    // HP doesn't format like that, so I've removed it.
+    // match exp_eng {
+        // _ if (0..=2).contains(&exp_eng) => format!("{x_base:.*}", n_dec.max(0) as usize).unwrap(),
+        // _ => 
+       format!("{x_base:.*}E{}", n_dec.max(0) as usize, exp_eng).unwrap()//,
+    // }
 }
 
 #[allow(unused_macros)]

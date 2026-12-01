@@ -252,6 +252,10 @@ async fn main (_spawner: Spawner) {
                 // info!("stack: x = {}, y = {}, z = {}, t = {}", s.0, s.1, s.2, s.3 );
                 Stack::push_x();
                 display.update_stack_display(None);
+            } else if key == KeyName::Orange{
+                info!("key is Orange: about to call usd in main");
+                display.set_shift(orange_shift_active);
+                display.update_stack_display(None);
             } else {
                 info!("Key: {} is not implemented yet", key)
             }
@@ -261,102 +265,3 @@ async fn main (_spawner: Spawner) {
         
 }
         
-
-/* 
-        info!("Outside inner loop, key is {}", key);
-
-        'inner: loop {
-            let mut repeat = true;
-
-            info!("\n\nInside inner loop, key is {}", key);
-
-            repeat = false;
-            match state {
-                State::Entry => {             
-                    info!("***  entry mode");
-                    if WORK_IN_ENTRY_MODE.contains(key) || ENTER_AND_EDIT_ENTRY_MODE.contains(key) {
-                        info!(">>>>  and we're going to process the key {}",key);
-                        line_edit.process_number_keys(key);
-
-                        display.update_stack_display(line_edit.get_entry_line().into());
-                        break 'inner;
-                    } else if key == KeyName::Enter{
-                        info!(" within Enter in entry mode");
-                        let s = Stack::get_all();
-                        info!("stack: x = {}, y = {}, z = {}, t = {}", s.0, s.1, s.2, s.3 );
-                        Stack::push_x();
-                        display.update_stack_display(None);
-
-
-                    } else {
-                        info!("*** leaving entry for calculating");
-                        let x    = line_edit.value();  
-                        info!("x is {}", x); 
-                        if key == KeyName::Enter {
-                            info!("enter, enter, enter/, enter, enter, enter");
-                            display.update_stack_display(None);
-                        }
-                        Stack::set_x(x.unwrap());
-                        display.update_stack_display(line_edit.get_entry_line().into());        
-                        state = State::Calculating;  
-                        
-                    }
-                },
-                State::Calculating => {
-                    info!("*** calculating mode");
-                    if ENTER_AND_EDIT_ENTRY_MODE.contains(key) {    // take us into entry mode, and process the key
-                        info!("*** turning entry mode on");
-                        pico_led.set_level(Level::High);
-                        info!("--   before line clear");
-                        line_edit.clear();
-                        repeat = true;
-                        state = State::Entry;
-                        info!("*** Leaving calculating for entry");
-                    } else {
-                        info!("Just calculating");
-                        calculate.push(None);       // Pushes X into Y and keeps it in X   
-                        if key == KeyName::E {
-                            line_edit.process_number_keys(KeyName::Number1);    //E gets a 1 in front of it
-                        } else if key == KeyName::DecimalPoint{
-                            line_edit.process_number_keys(KeyName::Number0);    // A decimal point gets a 0 in front of it.
-                        };
-                        line_edit.process_number_keys(key);
-                        display.update_stack_display(line_edit.get_entry_line().into());  
-                        // break 'inner;
-                    }
-                }          
-            }
-            if repeat == false {break 'inner}
-*/
-        // }
- 
-        // info!("--------------------------------------------------------end of match machine_state loop in main");
-        // let stack = Stack::get_all();   ;//.fetch_all();
-        // info!("x: {}, y: {}, z: {}, t: {}", stack.0, stack.1, stack.2, stack.3);
-        // info!("")
-// }
-    // let entry_line = line_edit.process_number_keys(key);
-    // display.update_stack_display(line_edit.get_entry_line().into());
-
-
-
-// I think that we need a case for what happens when there was no number
-// entry. It mostly seems to work, but if I have a whole stack of 
-// entered numbers, it doesn't manipulate them properly.
-
-
-// When you hit add, that has to put the current entry line into the stack, 
-// and then do the add.  So the add key has to check if there is an entry line, 
-// and if so, push it onto the stack, and then do the add.  If there is no entry line, 
-// then just do the add.  The same goes for all the other operator keys. 
-// So the operator keys have to check if there is an entry line, and if so, push 
-// it onto the stack, and then do the operation.  If there is no entry line, then 
-// just do the operation.
-
-// At the moment, the operator keys just do the operation, and don't check if 
-// there is an entry line.
-
-// Update: any key press that ends edit mode should put the value in the X 
-// register on the stack then do the operation.
-
-
