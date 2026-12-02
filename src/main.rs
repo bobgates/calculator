@@ -190,15 +190,15 @@ async fn main (_spawner: Spawner) {
             None => continue,
         }; 
         info!("Key pressed {}", key);
-        if orange_shift_active {
-            orange_shift_active = false;
-            info!("              Orange off");
-        } else {
-            if key == KeyName::Orange {
-                orange_shift_active = true;
-                info!("              Orange on");
-            }
-        }
+        // if orange_shift_active {                     // shifting is now done completely in keyboard
+        //     orange_shift_active = false;
+        //     info!("              Orange off");
+        // } else {
+        //     if key == KeyName::Orange {
+        //         orange_shift_active = true;
+        //         info!("              Orange on");
+        //     }
+        // }
         
         if key == KeyName::OnOff {
             display.set_on(!display.is_on());

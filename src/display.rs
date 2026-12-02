@@ -108,8 +108,8 @@ pub struct Annunciators{
 impl Annunciators {
     pub fn new()->Self {
         let shift = false;
-        let angle:
-        // Annunciators { shift , angle}
+        let angle_type= AngleType::Degrees;
+        Annunciators { shift , angle_type}
     }
 
     pub fn set_shift(mut self, shift_on: bool){

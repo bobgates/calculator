@@ -194,29 +194,41 @@ impl Keyboard {
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
+// info!("row: {}, column: {}.  -- current key: {}", n_row, n_col, self.current_key);
+//         if n_row==1 && n_col==0 {       // Shift key is pressed
+//             if self.current_key == Some(KeyName::Orange){   // but we are already in shifted mode, so ignore
+//                 info!("current key is --- orange");
+//                 return None;
+            // } else {          
+            
+            // if seld.current_
+                                                      // we've come out of shift mode
+                self.shifted = !self.shifted;  
+                self.annunciators.set_shift(self.shifted);
+                info!("Shifted changed to {}", self.shifted);
+                // return None;
+            // }
+
+
+
         // Then pick the keyboard mapping depending on
         // whether it is shifted or not
         let key = if self.shifted {
-            info!("Fetching SHIFTED key__________________");        
+            // info!("Fetching SHIFTED key__________________");        
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
         } else {
-            info!("Fetching unshifted key________________");        
+            // info!("Fetching unshifted key________________");        
             Some( ROW_COL_MAP[n_row][n_col])
         };
             
-
-        if key == Some(KeyName::Orange){            // Save the shifted state and return none
-            self.shifted = !self.shifted;  
-            self.annunciators.set_shift(self.shifted);
-            return None;
-        }
             
-        if self.current_key == key {
+        if self.current_key == key {//|| key ==Some(KeyName::Orange){
+            info!("Returning None - with key = {}", key);
             return None;        // Need to unpress key before pressing again to get two keys
         } else {
             self.current_key = key;
             info!("Returning {}", key);
-            return key;
+            return if key == Some(KeyName::Orange) {None} else {key};
         }
     }     
 }
