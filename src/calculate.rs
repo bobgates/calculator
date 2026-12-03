@@ -114,22 +114,24 @@ impl <'a>Calculate{
         info!("Process unary operator: {}", key);
         if UNARY_OPERATOR_KEYS.contains(key) {
             let x = Stack::get_x();
+            info!("**** degrees x = {}", x);
+            info!("**** radians x = {}", x.to_radians());
 
             let result = match key{
                 KeyName::Back => 0.0,
-                KeyName::Cos => cos(x),
-                KeyName::ACos => acos(x),
+                KeyName::Cos => cos(x.to_radians()),
+                KeyName::ACos => acos(x).to_degrees(),
                 KeyName::EtoX => exp(x),
                 KeyName::Invert =>  1.0/x,
                 KeyName::Ln => log(x),
                 KeyName::Log => log10(x),
                 KeyName::Pi => PI,
                 KeyName::PlusMinus => -x,
-                KeyName::Sin => sin(x),
-                KeyName::ASin => asin(x),
+                KeyName::Sin => sin(x.to_radians()),
+                KeyName::ASin => asin(x).to_degrees(),
                 KeyName::Sqrt => sqrt(x),
-                KeyName::Tan => tan(x),    
-                KeyName::ATan => atan(x),    
+                KeyName::Tan => tan(x.to_radians()),    
+                KeyName::ATan => atan(x).to_degrees(),    
                 KeyName::TenToX => pow(10.0,x),     
                 KeyName::XSquared  => pow(x, 2.0f64),
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),

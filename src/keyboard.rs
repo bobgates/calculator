@@ -187,6 +187,7 @@ impl Keyboard {
         }
         if down_count != 1 {          // If none or more than one key are pressed, ignore
             self.current_key=None;
+            // info!("Downcount != 1");
             return None;    
         }
 
@@ -194,41 +195,37 @@ impl Keyboard {
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-// info!("row: {}, column: {}.  -- current key: {}", n_row, n_col, self.current_key);
-//         if n_row==1 && n_col==0 {       // Shift key is pressed
-//             if self.current_key == Some(KeyName::Orange){   // but we are already in shifted mode, so ignore
-//                 info!("current key is --- orange");
-//                 return None;
-            // } else {          
-            
-            // if seld.current_
-                                                      // we've come out of shift mode
+            if (n_row, n_col) == (1,0) {                            // THIS IS LOOPING REPEATEDLY
+                if self.current_key == Some(KeyName::Orange){   // CHECK!!!
+                    self.shifted = true;
+                    info!("Current key is Orange");
+                    return None;
+                };                                  // we've come out of shift mode
                 self.shifted = !self.shifted;  
                 self.annunciators.set_shift(self.shifted);
-                info!("Shifted changed to {}", self.shifted);
-                // return None;
-            // }
-
-
+                info!("                           Shifted changed to {}", self.shifted);
+            }
 
         // Then pick the keyboard mapping depending on
         // whether it is shifted or not
         let key = if self.shifted {
-            // info!("Fetching SHIFTED key__________________");        
+            info!("Fetching SHIFTED key__________________");
+            self.shifted=false;
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
         } else {
-            // info!("Fetching unshifted key________________");        
+            info!("Fetching UNSHIFTED key________________");        
             Some( ROW_COL_MAP[n_row][n_col])
         };
-            
-            
-        if self.current_key == key {//|| key ==Some(KeyName::Orange){
+    
+        if self.current_key == key || key == Some(KeyName::Orange){
             info!("Returning None - with key = {}", key);
             return None;        // Need to unpress key before pressing again to get two keys
         } else {
             self.current_key = key;
             info!("Returning {}", key);
-            return if key == Some(KeyName::Orange) {None} else {key};
+            let k = if key == Some(KeyName::Orange) {info!("none"); None} else {key};   // Don't return the shift key
+            info!("k: {}", k);
+            k
         }
     }     
 }
