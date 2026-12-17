@@ -1,0 +1,40 @@
+{
+  "changelists": [
+    {
+      "name": "Default",
+      "files": [
+        ".DS_Store",
+        ".gitignore",
+        "src/.DS_Store",
+        ".cargo/config.toml",
+        ".git_ignore",
+        ".vscode/changelists.json",
+        ".vscode/launch_original.json",
+        ".vscode/tasks.json",
+        "Cargo.lock",
+        "Cargo.toml",
+        "Embed.toml",
+        "build.rs",
+        "docs/plan.md",
+        "memory.x",
+        "rp235x_riscv.x",
+        "src/calculate.rs",
+        "src/display.rs",
+        "src/docs/plan.md",
+        "src/eng_fmt.rs",
+        "src/flash_led.rs",
+        "src/keyboard.rs",
+        "src/keyboard_that_I_killed.rs",
+        "src/line_edit.rs",
+        "src/main.rs",
+        "src/stack.rs",
+        "src/test_formatting_from_playground.rs",
+        "src/todos_etc.md",
+        "src/todos_etc.txt",
+        "tree",
+        "tree.txt"
+      ]
+    }
+  ],
+  "active": "Default"
+}
