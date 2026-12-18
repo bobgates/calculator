@@ -99,11 +99,11 @@ impl <'a>Calculate{
                 KeyName::Percent => y/100.0*x,
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             }; 
-            info!("BINARY_OPERATOR_KEYS Result = {}", result);
+            // info!("BINARY_OPERATOR_KEYS Result = {}", result);
             stack.0 = result;
             stack.1 = stack.2;
             stack.2 = stack.3;  
-            info!("> x = {}, y = {}, z = {}, t = {}", stack.0, stack.1, stack.2, stack.3);
+            // info!("> x = {}, y = {}, z = {}, t = {}", stack.0, stack.1, stack.2, stack.3);
 
             Stack::set_all(stack.0, stack.1, stack.2, stack.3, stack.4, stack.5);
             return;

@@ -209,10 +209,10 @@ impl Keyboard {
 
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
-            match self.shifted{
-                true => {info!("Shifted is TRUE in keyboard")},
-                false => {info!("Shifted is FALSE in keyboard")}
-            }
+            // match self.shifted{
+            //     true => {info!("Shifted is TRUE in keyboard")},
+            //     false => {info!("Shifted is FALSE in keyboard")}
+            // }
             // info!("Shifted changed to {}", self.shifted);
             self.current_key = Some(KeyName::Orange);
         } 
@@ -225,11 +225,11 @@ impl Keyboard {
         // Then pick the keyboard mapping depending on
         // whether it is shifted or not
         let key = if self.shifted {
-            info!("Fetching SHIFTED key__________________");
+            // info!("Fetching SHIFTED key__________________");
             self.shifted=false;
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
         } else {
-            info!("Fetching UNSHIFTED key________________");        
+            // info!("Fetching UNSHIFTED key________________");        
             Some( ROW_COL_MAP[n_row][n_col])
         };
     
@@ -244,8 +244,8 @@ impl Keyboard {
                 return None;        // Need to unpress key before pressing again to get two keys
             }
             self.current_key = key;
-            let k = if key == Some(KeyName::Orange) {info!("none"); None} else {key};   // Don't return the shift key
-            info!("from keyboard scan: {}", k);
+            let k = if key == Some(KeyName::Orange) {/*info!("none");*/ None} else {key};   // Don't return the shift key
+            // info!("from keyboard scan: {}", k);
             k
         }
     }     

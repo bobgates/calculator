@@ -69,11 +69,11 @@ impl LineEdit{
     // or a decimal point or E or +/-, or Enter or Backspace. Returns
     // a string
     pub fn process_number_keys(&mut self, key: KeyName)->String<EDIT_LENGTH> { 
-        info!("Line edit: Entered process_number_keys with {}", key);
+        // info!("Line edit: Entered process_number_keys with {}", key);
         match key{         
             KeyName::Back => 
                 if self.line.len()>1 {
-                    info!("popping a character from the line");
+                    // info!("popping a character from the line");
                     self.line.pop();
                 } else {                                                        
                     self.line.pop();
@@ -94,19 +94,19 @@ impl LineEdit{
             },
             KeyName::PlusMinus =>  {       // If there's an E, change sign of what follows
                 if let Some(e_pos) = self.line.find('E'){               // Then make first character - or nothing
-                    info!("e_pos: {} line.len: {}", e_pos, self.line.len());     //works
+                    // info!("e_pos: {} line.len: {}", e_pos, self.line.len());     //works
                     // If there's an E, change sign of what follows
                     if e_pos+1 == self.line.len() {        // If E is last character, then put a minus after it
                         if self.line.len()<EDIT_LENGTH{
                             let _ =self.line.push('-');
                         }
                     } else if e_pos+1 < self.line.len() {  // If E is last character, then put a minus after it
-                       info!("something after E, so change sign of that");
+                    //    info!("something after E, so change sign of that");
                         if self.line.as_bytes()[e_pos+1]==b'-' {  // If there's a minus after the E, remove it
                             self.line.remove(e_pos+1);
-                            info!("minus after E");
+                            // info!("minus after E");
                         } else {                                        // If there's no minus after the E, put one there
-                            info!("add minus after E");
+                            // info!("add minus after E");
                             if self.line.len()<EDIT_LENGTH{
                                 let _ =self.line.insert(e_pos+1,'-');
                             }
@@ -141,13 +141,14 @@ impl LineEdit{
             KeyName::Number7 => if self.line.len() < EDIT_LENGTH {self.line.push('7').unwrap()},
             KeyName::Number8 => if self.line.len() < EDIT_LENGTH {self.line.push('8').unwrap()},
             KeyName::Number9 => if self.line.len() < EDIT_LENGTH {self.line.push('9').unwrap()},
+            // KeyName::Enter
 
             _ => (), //todo!()
         };
-                
-        for c in self.line.chars() {
-            info!("line_edit::process_number_keys: line char: {}", c);
-        }    
+                 
+        info!("Num: {}", defmt::Display2Format(&self.line));
+        // info!("Num: {}", (&self.line).into());
+
         self.line.clone()
     }
 

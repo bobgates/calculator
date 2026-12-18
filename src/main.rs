@@ -228,7 +228,7 @@ async fn main (_spawner: Spawner) {
             Some(k) => k,
             None => continue,
         }; 
-        info!("Key pressed {}", key);
+        // info!("Key pressed {}", key);
         
         if key == KeyName::OnOff {
             display.set_on(!display.is_on());
@@ -238,7 +238,7 @@ async fn main (_spawner: Spawner) {
         if state != State::Entry {             
             if ENTER_AND_EDIT_ENTRY_MODE.contains(key) {
                 state = State::Entry;
-                Stack::push_x();
+                // Stack::push_x();
                 display.update_stack_display(None);
 
                 pico_led.set_level(Level::High);
@@ -278,6 +278,7 @@ async fn main (_spawner: Spawner) {
             } else if OTHER_OPERATOR_KEYS.contains(key){
                 calculate.process_other_key(key)
             } else if key == KeyName::Enter{
+                info!("Enter in state==Calculating");
                 // let s = Stack::get_all();
                 // info!("stack: x = {}, y = {}, z = {}, t = {}", s.0, s.1, s.2, s.3 );
                 Stack::push_x();
