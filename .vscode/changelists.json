@@ -4,11 +4,7 @@
       "name": "Default",
       "files": [
         ".DS_Store",
-        ".vscode/changelists.json",
-        "src/keyboard.rs",
-        "src/calculate.rs",
-        "src/line_edit.rs",
-        "src/main.rs"
+        ".vscode/changelists.json"
       ]
     }
   ],
