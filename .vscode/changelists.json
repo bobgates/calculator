@@ -3,8 +3,10 @@
     {
       "name": "Default",
       "files": [
-        ".DS_Store",
-        ".vscode/changelists.json"
+        ".vscode/changelists.json",
+        "src/Bugs",
+        "src/keyboard.rs",
+        "src/calculate.rs"
       ]
     }
   ],

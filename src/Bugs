@@ -1,0 +1,7 @@
+Bugs:
+
+- Using the shift key often results in the target key executing shift mode, then shortly after, it executes non shift mode.
+Reported 18/12/26 - HIGH priority - it messes with testing of keys with second functions
+
+- lastx code needs some work. 
+

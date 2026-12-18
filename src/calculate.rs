@@ -114,8 +114,6 @@ impl <'a>Calculate{
         info!("Process unary operator: {}", key);
         if UNARY_OPERATOR_KEYS.contains(key) {
             let x = Stack::get_x();
-            // info!("**** degrees x = {}", x);
-            // info!("**** radians x = {}", x.to_radians());
 
             let result = match key{
                 KeyName::Back => 0.0,

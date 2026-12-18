@@ -143,8 +143,8 @@ pub struct Keyboard{
     cols: [Output<'static>; 6],
     shifted: bool,
     // 
-    current_key: Option<KeyName>,
-    raw_key_state: Option<(usize, usize)>,
+    current_key: Option<(usize, usize)>,
+    // raw_key_state: Option<(usize, usize)>,
     annunciators: Annunciators,
 }
 
@@ -155,7 +155,7 @@ impl Keyboard {
             cols: col_pins,
             shifted: false,
             current_key: None,
-            raw_key_state: None,
+            // raw_key_state: None,
             annunciators: Annunciators::new(),
         }
     }
@@ -163,92 +163,141 @@ impl Keyboard {
     // pub fn is_shifted(&self)->bool{
     //     self.shifted
     // }
+/*
+I want one keypress to come through the scanning process
+If there is more than one, then bail
+If there is one, is it the same one as last time? If it is, ignore it.
+If not: 
+    check if the keypress is same as previous
+    if so, return
+        if not - we have a single new keypress
+
+Is the keypress a shift key? 
+    Change the shift state
+If not, 
+    is shift active or not? -> return key from keypress via key maps for shifted and not.
+
+
+
+
+
+
+
+
+
+
+
+
+*/
+
+
 
  //******************************************************************************** */
-    pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
-// info!("In kbd scan");
-
+    pub async fn scan(&mut self) -> Option<KeyName> {
         let mut down_count = 0;
         let mut n_row = 0;
         let mut n_col = 0;
-        
-        // Scan the keyboard column at a time, looking to see which row button is
-        // set high by a column. Count the number of times this happens to reject
-        // multi-key pileups:
+
+        // Scan each column and reject multi-key presses.
         for (nc, col) in self.cols.iter_mut().enumerate() {
-            Timer:: after_millis(3).await;   
+            Timer::after_millis(3).await;
 
             col.set_high();
-            for (nr, row) in self.rows.iter().enumerate()  {
+            for (nr, row) in self.rows.iter().enumerate() {
                 if row.is_high() {
-                    down_count += 1; 
+                    down_count += 1;
                     n_row = nr;
                     n_col = nc;
-                }        
+                }
             }
             col.set_low();
         }
-        if down_count != 1 {          // If none or more than one key are pressed, ignore
-            self.current_key=None;
-            // info!("Downcount != 1");
-            return None;    
-        }
-        // info!(">>>>>>>>>>>>>>>>> Downcount=1, row: {}, col: {}", n_row, n_col);
 
-        if self.raw_key_state == Some((n_row, n_col)){  // Waiting for key pressed to be released
-            self.raw_key_state = Some((n_row, n_col));    
+        if down_count != 1 {
+            self.current_key = None;
             return None;
         }
 
+        if self.current_key == Some((n_row, n_col)) {
+            return None;
+        }
+        self.current_key = Some((n_row, n_col));
 
-        // At this point, we have a unique key, a row and column.
-        // Only one key is pressed, so we can identify it uniquely
-        // if it is Orange, then set shifted
-
-        if (n_row, n_col) == (1,0) && self.current_key != Some(KeyName::Orange) {                   // Orange key has been pressed     
-
-            self.shifted = !self.shifted;  
+        if (n_row, n_col) == (1, 0) {
+            self.shifted = !self.shifted;
             self.annunciators.set_shift(self.shifted);
-            // match self.shifted{
-            //     true => {info!("Shifted is TRUE in keyboard")},
-            //     false => {info!("Shifted is FALSE in keyboard")}
-            // }
-            // info!("Shifted changed to {}", self.shifted);
-            self.current_key = Some(KeyName::Orange);
-        } 
-
-        if self.current_key == Some(KeyName::Orange) {  // Waiting for key pressed to be released
-            // info!("Returning None - with key = {} => duplicate key", (KeyName::Orange));
-            return None; 
+            info!("Shift key pressed");
+            return None;
         }
 
-        // Then pick the keyboard mapping depending on
-        // whether it is shifted or not
         let key = if self.shifted {
-            // info!("Fetching SHIFTED key__________________");
-            self.shifted=false;
-            Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+            self.shifted = false;
+            self.annunciators.set_shift(false);
+            SHIFTED_ROW_COL_MAP[n_row][n_col]
         } else {
-            // info!("Fetching UNSHIFTED key________________");        
-            Some( ROW_COL_MAP[n_row][n_col])
+            ROW_COL_MAP[n_row][n_col]
         };
-    
+
+        Some(key)
+    }
 
 
-        if  key == Some(KeyName::Orange){
-            info!("Returning None - key = Orange");
-            return None;        // Need to unpress key before pressing again to get two keys
-        } else {
-            if self.current_key == key {
-                // info!("Returning None - duplicate key");
-                return None;        // Need to unpress key before pressing again to get two keys
-            }
-            self.current_key = key;
-            let k = if key == Some(KeyName::Orange) {/*info!("none");*/ None} else {key};   // Don't return the shift key
-            // info!("from keyboard scan: {}", k);
-            k
-        }
-    }     
+
+
+    // // Keep going - this is smelling okay..
+
+
+//         }
+
+
+
+
+
+// info!(">>>>>>>>>>>>>>>>> Downcount=1, row: {}, col: {}", n_row, n_col);
+
+//         // At this point, we have a unique key, a row and column.
+//         // Only one key is pressed, so we can identify it uniquely
+//         // if it is Orange, then set shifted. This should only 
+//         // happen once, because once shifted is set, it is set
+//         // for a while.
+//         let mut key: Option<KeyName> = None;
+//         if (n_row, n_col) == (1,0) {                        // Orange key has been pressed
+//             if self.current_key != Some(KeyName::Orange) {  // as a new key: (1,0), so if the current
+//                                                             // key is not orange
+
+//                 self.shifted = !self.shifted;               // change the state of shifted
+//                 self.annunciators.set_shift(self.shifted);  
+// info!("Shifted changed to {}", self.shifted);
+//                 self.current_key = Some(KeyName::Orange);   // Set the current key to Orange
+//             };
+//         } else {                                            // The key pressed is NOT Orange
+//             // Pick the keyboard mapping depending on
+//             // whether it is shifted or not
+//             key = if self.shifted {
+// info!("Fetching SHIFTED key__________________");
+//                 self.shifted=false;
+//                 Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+//             } else {
+// info!("Fetching UNSHIFTED key________________");        
+//                 Some( ROW_COL_MAP[n_row][n_col])
+//             };
+// info!("Key is {}", &key);
+//         };
+
+//         if  key == Some(KeyName::Orange){
+//             info!("Returning None: key = Orange");
+//             return None;        // Need to unpress key before pressing again to get two keys
+//         } else {
+//             if self.current_key == key {
+//                 info!("Returning None - duplicate key");
+//                 return None;        // Need to unpress key before pressing again to get two keys
+//             }
+//             self.current_key = key;
+//             let k = if key == Some(KeyName::Orange) {/*info!("none");*/ None} else {key};   // Don't return the shift key
+//             info!("from keyboard scan: {}", k);
+//             k
+//         }
+//     }     
 }
 
 
