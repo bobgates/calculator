@@ -1,0 +1,5 @@
+cargo:rustc-link-search=/Users/declan/Documents/code/calculator/target/thumbv8m.main-none-eabihf/debug/build/calculator/3c602099587e608f/out
+cargo:rerun-if-changed=memory.x
+cargo:rustc-link-arg-bins=--nmagic
+cargo:rustc-link-arg-bins=-Tlink.x
+cargo:rustc-link-arg-bins=-Tdefmt.x

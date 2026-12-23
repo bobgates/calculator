@@ -1,0 +1,16 @@
+{
+  "changelists": [
+    {
+      "name": "Default",
+      "files": [
+        ".DS_Store",
+        "src/keyboard.rs",
+        "src/.DS_Store",
+        ".vscode/changelists.json",
+        ".gitignore",
+        ".git_ignore"
+      ]
+    }
+  ],
+  "active": "Default"
+}
