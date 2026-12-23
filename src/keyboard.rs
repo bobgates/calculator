@@ -144,7 +144,7 @@ pub struct Keyboard{
     shifted: bool,
     // 
 
-    current_key: Option<KeyName>,
+    current_key: Option<(usize, usize)>,
     raw_key_state: Option<(usize, usize)>,
     annunciators: Annunciators,
 }
@@ -206,7 +206,7 @@ impl Keyboard {
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-        if (n_row, n_col) == (1,0) && self.current_key != Some(KeyName::Orange) {                   // Orange key has been pressed     
+        if (n_row, n_col) == (1,0) && self.current_key != Some((1,0)) {                   // Orange key has been pressed     
 
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
@@ -215,10 +215,10 @@ impl Keyboard {
             //     false => {info!("Shifted is FALSE in keyboard")}
             // }
             // info!("Shifted changed to {}", self.shifted);
-            self.current_key = Some(KeyName::Orange);
+            self.current_key = Some((1,0));
         } 
 
-        if self.current_key == Some(KeyName::Orange) {  // Waiting for key pressed to be released
+        if self.current_key == Some((1,0)) {  // Waiting for key pressed to be released
             // info!("Returning None - with key = {} => duplicate key", (KeyName::Orange));
             return None; 
         }
@@ -234,21 +234,14 @@ impl Keyboard {
             Some( ROW_COL_MAP[n_row][n_col])
         };
     
-
-
-        if  key == Some(KeyName::Orange){
-            info!("Returning None - key = Orange");
+        if self.current_key == key {
+            // info!("Returning None - duplicate key");
             return None;        // Need to unpress key before pressing again to get two keys
-        } else {
-            if self.current_key == key {
-                // info!("Returning None - duplicate key");
-                return None;        // Need to unpress key before pressing again to get two keys
-            }
-            self.current_key = key;
-            let k = if key == Some(KeyName::Orange) {/*info!("none");*/ None} else {key};   // Don't return the shift key
-            // info!("from keyboard scan: {}", k);
-            k
         }
+        self.current_key = key;
+        let k = if key == Some(KeyName::Orange) {/*info!("none");*/ None} else {key};   // Don't return the shift key
+        // info!("from keyboard scan: {}", k);
+        k
     }     
 }
 
