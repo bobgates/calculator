@@ -1,0 +1,1 @@
+{"rustc":13383937098559836816,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[15021403488570829420,"build_script_build",false,11887874208923212523],[11626298770956339304,"build_script_build",false,761703981011112690]],"local":[{"RerunIfEnvChanged":{"var":"DEFMT_RTT_BUFFER_SIZE","val":null}}],"rustflags":[],"config":0,"compile_kind":0}
