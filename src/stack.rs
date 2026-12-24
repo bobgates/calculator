@@ -88,16 +88,16 @@ impl Stack {
         stack.3 = w;
      }
     
-    // pub fn push( x: f64) {
-    //     let mut stack = STACK.lock();//.fetch_all();
+    pub fn push()  { // In effect, duplicate x
+        let mut stack = STACK.lock();//.fetch_all();
 
-    //     stack.3 = stack.2;
-    //     stack.2 = stack.1;
-    //     stack.1 = stack.0;
-    //     stack.0 = x;
-    //     stack.4 = true;
-    //     // Leaves x in y and in x
-    // }
+        stack.3 = stack.2;
+        stack.2 = stack.1;
+        stack.1 = stack.0;
+        // stack.0 = x;
+        // stack.4 = true;
+        // Leaves x in y and in x
+    }
 
     pub fn push_x() {
         let mut stack = STACK.lock();//.fetch_all();

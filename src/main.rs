@@ -130,7 +130,7 @@ async fn main (_spawner: Spawner) {
     
     let mut page_buffer = GraphicsPageBuffer::new();
     
-        let mut stack = stack::Stack::new(0.0, 0.0, 0.1,0.0, false, 3);
+    let mut stack = stack::Stack::new(0.0, 0.0, 0.1,0.0, false, 3);
 
     let display: ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'_, NoopRawMutex, embassy_rp::spi::Spi<'_, 
                 SPI0, embassy_rp::spi::Blocking>, Output<'_>>, Output<'_>>, DOGL128_6, GraphicsMode<'_, 128, 8>, 128, 64, 8> 
@@ -265,6 +265,7 @@ async fn main (_spawner: Spawner) {
                 if line.is_some(){
                     Stack::set_x(line.unwrap());                    // Unwrap onto stack
                     stack::set_lastx(line.unwrap());            // Unwrap into last_x as well
+                    Stack::push();
                     display.update_stack_display(None);
                 }
             }
