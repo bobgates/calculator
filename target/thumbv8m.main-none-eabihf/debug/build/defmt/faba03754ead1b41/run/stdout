@@ -1,3 +1,0 @@
-cargo:rustc-link-search=/Users/declan/Documents/code/calculator/target/thumbv8m.main-none-eabihf/debug/build/defmt/faba03754ead1b41/out
-cargo:rustc-check-cfg=cfg(c_variadic)
-cargo:rustc-check-cfg=cfg(no_cas)
