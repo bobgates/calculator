@@ -7,18 +7,19 @@
         "target/.DS_Store",
         "target/thumbv8m.main-none-eabihf/.DS_Store",
         "target/thumbv8m.main-none-eabihf/debug/.DS_Store",
-        "src/todos_etc.md",
-        ".vscode/changelists.json",
-        "src/main.rs",
-        "src/stack.rs",
-        "target/flycheck0/stderr",
-        "target/flycheck0/stdout",
         "target/thumbv8m.main-none-eabihf/debug/build/calculator/093cbcfa71124e9d/out/calculator",
         "target/thumbv8m.main-none-eabihf/debug/calculator",
-        ".gitignore",
-        "target/.rustc_info.json",
+        "src/keyboard.rs",
+        "target/thumbv8m.main-none-eabihf/debug/build/calculator/093cbcfa71124e9d/fingerprint/output-bin-calculator",
+        ".vscode/changelists.json",
+        "target/flycheck0/stdout",
+        "src/main.rs",
         "target/thumbv8m.main-none-eabihf/debug/build/calculator/1d12b26bae682ea6/fingerprint/output-bin-calculator",
-        "target/thumbv8m.main-none-eabihf/debug/build/calculator/d278f57dccdfb07d/fingerprint/output-test-bin-calculator"
+        "target/thumbv8m.main-none-eabihf/debug/build/calculator/d278f57dccdfb07d/fingerprint/output-test-bin-calculator",
+        "src/line_edit.rs",
+        "target/flycheck0/stderr",
+        "src/todos_etc.md",
+        "target/.rustc_info.json"
       ]
     }
   ],

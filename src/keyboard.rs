@@ -197,27 +197,28 @@ impl Keyboard {
             // info!("Downcount != 1");
             return None;    
         }
-        // info!(">>>>>>>>>>>>>>>>> Downcount=1, row: {}, col: {}", n_row, n_col);
+//        info!(">>>>>>>>>>>>>>>>> Downcount=1, row: {}, col: {}", n_row, n_col);
 
         if self.raw_key_state == Some((n_row, n_col)){  // Waiting for key pressed to be released
-            // self.raw_key_state = Some((n_row, n_col));    
             return None;
-        }
+        }  
+// Doesn't continue intil raw_key_state!= current key state
 
 
         // At this point, we have a unique key, a row and column.
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-        if (n_row, n_col) == (1,0) && self.current_key_code != Some((1,0)) {                   // Orange key has been pressed     
+        if (n_row, n_col) == (1,0) && self.current_key_code != Some((1,0)) {     // Orange shift key has been pressed     
 
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
-            self.current_key_code = Some((1,0));
+            if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
+            self.current_key_code = Some((1,0)); // shift key
         } 
 
         if self.current_key_code == Some((1,0)) {  // Waiting for key pressed to be released
-            // info!("Returning None - with key = {} => duplicate key", (KeyName::Orange));
+            info!("Returning None - shift key being held down");
             return None; 
         }
 
@@ -237,9 +238,15 @@ impl Keyboard {
             return None;        // Need to unpress key before pressing again to get two keys
         }
         self.current_key = key;
-        let k = if key == Some(KeyName::Orange) {info!("Shift key hit - check code"); None} else {key};   // Don't return the shift key
-        // info!("from keyboard scan: {}", k);
-        k
+        // let k = if key == Some(KeyName::Orange) {
+        //     info!("Shift key hit - check code"); 
+        //     None
+        // } else {
+        //     key
+        // };   // Don't return the shift key
+        // // info!("from keyboard scan: {}", k);
+        // k
+        key
     }     
 }
 

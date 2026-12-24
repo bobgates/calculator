@@ -95,7 +95,7 @@ pub static PICOTOOL_ENTRIES: [embassy_rp::binary_info::EntryAddr; 4] = [
     embassy_rp::binary_info::rp_program_build_attribute!(),
 ];
 
-#[derive(Clone, Debug, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, Format, PartialEq)]
 pub enum State {
     Entry,
     Calculating,
@@ -224,11 +224,18 @@ async fn main (_spawner: Spawner) {
     
     loop{
         delay(1_000_000); //100E6 is about once per second
+
+        // info!("starting loop"); // Loop is working
         let key = match keyboard.scan().await {
             Some(k) => k,
-            None => continue,
+            None => { 
+                // info!("Returns none"); 
+                continue;
+            },
         }; 
-        // info!("Key pressed {}", key);
+        
+        // info!("__________Mode in: {}", state);
+        info!("Key pressed---------------> {}", key);
         
         if key == KeyName::OnOff {
             display.set_on(!display.is_on());
@@ -256,6 +263,7 @@ async fn main (_spawner: Spawner) {
             if WORK_IN_ENTRY_MODE.contains(key) {
                 line_edit.process_number_keys(key);
                 display.update_stack_display(line_edit.get_entry_line().into());
+                info!("display updated");
             } else {
                 info!("Leaving entry mode");
                 state = State::Calculating;
@@ -265,7 +273,7 @@ async fn main (_spawner: Spawner) {
                 if line.is_some(){
                     Stack::set_x(line.unwrap());                    // Unwrap onto stack
                     stack::set_lastx(line.unwrap());            // Unwrap into last_x as well
-                    Stack::push();
+                    // Stack::push();
                     display.update_stack_display(None);
                 }
             }
@@ -293,6 +301,8 @@ async fn main (_spawner: Spawner) {
             }
             display.update_stack_display(None);
         }
+
+        // info!("__________Mode out: {}", state);
     }
         
 }
