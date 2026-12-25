@@ -1,3 +1,17 @@
+// keyboard.rs is the interface to the hardware keyboard, and 
+// also holds the symbols for all the different keys.
+// On ::new() it takes the pins on the micro that connect to the
+// keyboard array. After that, it runs scan at the top of the main
+// loop and returns the name of the key that is pressed.
+// - There can only be one key pressed at a time
+// - To shift, press the orange shift key. This is not passed to
+// the main loop, but holds its status locally, so that the 
+// keyboard returns the correct form of a key on the basis
+// of whether a shift is applied;
+//
+// (It should be relatively easy to add a second shift key on this basis)
+
+
 use defmt::Format;//{info, /*error, info, println, warn,*/ Format};
 use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
 
@@ -122,7 +136,7 @@ pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
-    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange Orange, or the shift key, is handled 
+    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange Orange, or the shift key, is handled within the code
 );
 
 pub struct Keyboard{

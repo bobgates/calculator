@@ -48,6 +48,7 @@ mod eng_fmt;
 mod line_edit;
 use line_edit::LineEdit;
 
+use line_edit::{EDIT_LENGTH};
 
 use st7565::GraphicsPageBuffer;
 use st7565::displays::DOGL128_6;
@@ -270,8 +271,22 @@ async fn main (_spawner: Spawner) {
 
         if state == State::Entry {
             if WORK_IN_ENTRY_MODE.contains(key) {
-                line_edit.process_number_keys(key);
-                display.update_stack_display(line_edit.get_entry_line().into());
+                match line_edit.process_number_keys(key){
+                    Some(s) =>{
+                         display.update_stack_display(Some(s));
+                    }
+                    None=>{
+                        // There is nothing in line_edit
+                        let mut output: String<EDIT_LENGTH>=format!("").unwrap();
+                        let _ = output.push('0');
+                        let _ = output.push('.');
+                        let _ = output.push('0');
+
+                        state = State::Calculating;
+                        let ds: DisplayStyle = DisplayStyle::E(3);
+                        display.update_stack_display(Some(output));
+                    }
+                }
                 info!("display updated");
             } else {
                 info!("Leaving entry mode");

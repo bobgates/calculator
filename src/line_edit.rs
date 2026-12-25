@@ -3,10 +3,11 @@
 //! and strings except when asked to return the value as a number
 
 
-use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
-
+use defmt::{info};//, 
 use heapless::String;
 use crate::keyboard::KeyName;
+use crate::display::num_to_string;
+use crate::stack::DISPLAY_STYLE;
 
 
 pub const EDIT_LENGTH: usize = 22;      // Two spare characters if there are a couple of off by 1 errors!
@@ -68,20 +69,16 @@ impl LineEdit{
 
     // Only called in Entry mode, so we know that the key is a number 
     // or a decimal point or E or +/-, or Enter or Backspace. Returns
-    // a string
-    pub fn process_number_keys(&mut self, key: KeyName)->String<EDIT_LENGTH> { 
-        info!("Line edit: Entered process_number_keys with {}", key);
+    // a string containing the current number.
+    pub fn process_number_keys(&mut self, key: KeyName)->Option<String<EDIT_LENGTH>> { 
+        // info!("Line edit: Entered process_number_keys with {}", key);
         match key{         
             KeyName::Back => 
                 if self.line.len()>1 {
                     // info!("popping a character from the line");
                     self.line.pop();
-                } else {                                                        
-                    self.line.pop();
-                    let _ = self.line.push('0');                               // !todo - put current format of zero into self.line
-                    let _ = self.line.push('.');                               // needs a counter based on the current number format.
-                    let _ = self.line.push('0');                               
-                    let _ = self.line.push('0');                               
+                } else {     
+                    return None;
                 },
             KeyName::E => if !self.line.contains('E') {                // Stops two E's being entered
                 // if self.line.len()<EDIT_LENGTH{         
@@ -150,7 +147,7 @@ impl LineEdit{
         info!("Num: {}", defmt::Display2Format(&self.line));
         // info!("Num: {}", (&self.line).into());
 
-        self.line.clone()
+        Some(self.line.clone())
     }
 
 

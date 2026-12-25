@@ -92,7 +92,7 @@ impl DisplayStyle {
     //     }
     // }
 
-    fn fetch_all(&mut self) -> DisplayStyle{
+    pub fn fetch_all(&mut self) -> DisplayStyle{
         DisplayStyle::E(4)
     }
 }
@@ -179,6 +179,9 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         self.number_style = ds;
     }
 
+    pub fn get_number_style() -> DisplayStyle {
+        DISPLAY_STYLE.lock().fetch_all()
+    }
     // pub fn set_shift(&mut self, shift: bool){
     //     self.annunciators.shift = shift;
     // }
