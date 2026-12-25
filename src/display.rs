@@ -9,7 +9,8 @@
 
 */
 
-use defmt::info;
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+
 // use embassy_rp::pio::program::InSource::X;
 use core::f64;//, todo};
 // use core::fmt::Write;

@@ -1,7 +1,8 @@
 // #![no_std]
 use core::f64::consts::PI;
 use core::panic;
-use defmt::info;
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+
 
 use crate::keyboard::{KeyName, OTHER_OPERATOR_KEYS};
 use crate::keyboard::{BINARY_OPERATOR_KEYS, UNARY_OPERATOR_KEYS};
@@ -117,6 +118,11 @@ impl <'a>Calculate{
             // info!("**** degrees x = {}", x);
             // info!("**** radians x = {}", x.to_radians());
 
+            if key == KeyName::Enter{
+                Stack::push();
+                return;
+            }
+
             let result = match key{
                 KeyName::Back => 0.0,
                 KeyName::Cos => cos(x.to_radians()),
@@ -137,6 +143,7 @@ impl <'a>Calculate{
                 _ => panic!("process_calculate_key: unknown operator key: {:?}", key),
             };
             Stack::set_x(result);
+
 
         };     
     }

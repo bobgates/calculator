@@ -1,5 +1,6 @@
 use defmt::Format;//{info, /*error, info, println, warn,*/ Format};
-use defmt::info;
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+
 
 use embassy_time::Timer;
 use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
@@ -127,6 +128,7 @@ pub const BINARY_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
 );
 
 pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
+    KeyName::Enter |
     KeyName::Ln | KeyName::Invert | KeyName::Sqrt | KeyName::Log | //................. Keep going...
     KeyName::Sin | KeyName::Cos | KeyName::Tan |
     KeyName::ASin | KeyName::ACos | KeyName::ATan |

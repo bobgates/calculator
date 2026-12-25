@@ -6,6 +6,7 @@
 use crate::display::DisplayStyle;
 // #[derive(Copy, Clone)]
 use spin::Mutex;
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 #[derive(Copy, Clone)]
 pub struct Stack(f64, f64, f64, f64, bool, usize);

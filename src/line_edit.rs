@@ -3,7 +3,8 @@
 //! and strings except when asked to return the value as a number
 
 
-use defmt::{info};//, 
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+
 use heapless::String;
 use crate::keyboard::KeyName;
 

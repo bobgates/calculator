@@ -11,7 +11,7 @@ use crate::{keyboard::{ OTHER_OPERATOR_KEYS, UNARY_OPERATOR_KEYS}, stack::Stack}
 
 use {defmt_rtt as _, panic_probe as _};
 
-use defmt::{info}; //enables info! for debugging; 
+use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 mod display;
 use display::DisplayStruct;
@@ -208,6 +208,15 @@ async fn main (_spawner: Spawner) {
 
     // flash_led::FlashLed::new()
     
+
+// This diagnostic will show the current logging level:
+    trace!("Trace is on");        
+    debug!("Debug is on");
+    info!("Info is on");
+    warn!("Warn is on");
+    error!("Error is on");
+
+
     // let mut entry_mode = false;
     pico_led.set_level(Level::Low);
     delay(30_000_000);
@@ -245,13 +254,13 @@ async fn main (_spawner: Spawner) {
         if state != State::Entry {             
             if ENTER_AND_EDIT_ENTRY_MODE.contains(key) {
                 state = State::Entry;
-                // Stack::push_x();
+                Stack::push_x();
                 display.update_stack_display(None);
 
                 pico_led.set_level(Level::High);
                 line_edit.clear();
 
-                info!(">>>>  We're going to start number entry with {}",key);
+                debug!(">>>>  We're going to start number entry with {}",key);
             }
         }
 
@@ -297,7 +306,7 @@ async fn main (_spawner: Spawner) {
                 // display.set_shift(orange_shift_active);
                 display.update_stack_display(None);
             } else {
-                info!("Key: {} is not implemented yet", key)
+                warn!("Key: {} is not implemented yet", key)
             }
             display.update_stack_display(None);
         }
