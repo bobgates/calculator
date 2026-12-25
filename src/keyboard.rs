@@ -1,7 +1,6 @@
 use defmt::Format;//{info, /*error, info, println, warn,*/ Format};
 use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
 
-
 use embassy_time::Timer;
 use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
 
@@ -9,21 +8,7 @@ use enumset::{enum_set, EnumSet, EnumSetType};
 
 use crate::display::Annunciators;
 
-// use crate::keyboard;
-// use crate::display;
-// use crate::keyboard::KeyName::{Orange, PlusMinus, XswapY};
-// use crate::enum_dispatch;   - used for dynamic dispatch of enums, but not needed here YET
-
-// use std::ops::{Index, IndexMut};
-
-// #[derive(Debug, Format, Clone, Copy, PartialEq, Eq)]
-// #[repr(u8)]
-// pub enum KeyName{//     Fn1=1, Fn2, Fn3, Fn4, Fn5, Fn6,//     SigmaPlus,//     Invert,//     Sqrt,
-//     Log,//     Ln,//     Xeq,//     Sto,//     Rcl,//     RollDown,//     Sin,
-//     Cos,//     Tan,//     Enter,//     XswapY,//     PlusMinus,//     E,//     Back,
-//     Up,//     Down,//     Orange,//     OnOff,//     DecimalPoint,//     RunStop,
-//     Plus,//     Minus,//     Divide,//     Multiply,//     Number(u8),//     Error,// }
-
+const SHIFT_KEY_POSITION: (usize, usize) = (1, 0);
 
 // Setting the first to a number starts an auto-numbering system
 #[derive(EnumSetType, Debug, Format)]
@@ -137,7 +122,7 @@ pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
-    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange 
+    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange Orange, or the shift key, is handled 
 );
 
 pub struct Keyboard{
@@ -164,10 +149,6 @@ impl Keyboard {
             annunciators: Annunciators::new(),
         }
     }
-    
-    // pub fn is_shifted(&self)->bool{
-    //     self.shifted
-    // }
 
  //******************************************************************************** */
     pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
@@ -193,39 +174,40 @@ impl Keyboard {
             }
             col.set_low();
         }
-        if down_count != 1 {          // If none or more than one key are pressed, ignore
+        if down_count != 1 {                // If none or more than one key are pressed, ignore
             self.current_key_code=None;
             self.current_key=None;
-            // info!("Downcount != 1");
             return None;    
         }
-//        info!(">>>>>>>>>>>>>>>>> Downcount=1, row: {}, col: {}", n_row, n_col);
 
         if self.raw_key_state == Some((n_row, n_col)){  // Waiting for key pressed to be released
             return None;
         }  
-// Doesn't continue intil raw_key_state!= current key state
+        // Doesn't continue intil raw_key_state!= current key state
 
 
         // At this point, we have a unique key, a row and column.
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-        if (n_row, n_col) == (1,0) && self.current_key_code != Some((1,0)) {     // Orange shift key has been pressed     
+        if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Orange shift key has been pressed     
 
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
             if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
-            self.current_key_code = Some((1,0)); // shift key
+            self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
         } 
 
-        if self.current_key_code == Some((1,0)) {  // Waiting for key pressed to be released
-            info!("Returning None - shift key being held down");
-            return None; 
+        match self.current_key_code == Some(SHIFT_KEY_POSITION) {
+            true => {  // Waiting for key pressed to be released
+                info!("Returning None - shift key being held down");
+                return None; 
+            }
+            false => (),
         }
 
         // Then pick the keyboard mapping depending on
-        // whether it is shifted or not
+        // whether shift is active or not
         let key = if self.shifted {
             // info!("Fetching SHIFTED key__________________");
             self.shifted=false;
@@ -236,18 +218,9 @@ impl Keyboard {
         };
     
         if self.current_key == key {
-            // info!("Returning None - duplicate key");
             return None;        // Need to unpress key before pressing again to get two keys
         }
         self.current_key = key;
-        // let k = if key == Some(KeyName::Orange) {
-        //     info!("Shift key hit - check code"); 
-        //     None
-        // } else {
-        //     key
-        // };   // Don't return the shift key
-        // // info!("from keyboard scan: {}", k);
-        // k
         key
     }     
 }
