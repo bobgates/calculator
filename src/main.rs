@@ -284,8 +284,8 @@ async fn main (_spawner: Spawner) {
                         let _ = output.push('0');
 
                         state = State::Calculating;
-                        // let ds: DisplayStyle = DisplayStyle::E(3);
-                        // display.update_stack_display(Some(output));
+                        let ds: DisplayStyle = DisplayStyle::E(3);
+                        display.update_stack_display(Some(output));
                     }
                 }
                 // info!("display updated");
