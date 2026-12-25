@@ -9,7 +9,7 @@
 
 */
 
-use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+use defmt::info; //{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 // use embassy_rp::pio::program::InSource::X;
 use core::f64;//, todo};
@@ -26,11 +26,11 @@ use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::{prelude::*};
 use embedded_graphics::{
     text::Text,
-    primitives::{Line, PrimitiveStyle}
+    // primitives::{Line, PrimitiveStyle}
 };
 
 
-use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13, FONT_9X18};
+// use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13, FONT_9X18};
 
 use heapless::{format, String}; 
 use crate::eng_fmt::FormatEng;
@@ -73,7 +73,7 @@ pub enum DisplayStyle{
     _ALL,
 }
 
-use embedded_graphics::mono_font::ascii::{ FONT_10X20,  FONT_9X18_BOLD};
+// use embedded_graphics::mono_font::ascii::{ FONT_10X20,  FONT_9X18_BOLD};
 
 
 pub enum DisplayLine{
@@ -179,9 +179,9 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         self.number_style = ds;
     }
 
-    pub fn get_number_style() -> DisplayStyle {
-        DISPLAY_STYLE.lock().fetch_all()
-    }
+    // pub fn get_number_style() -> DisplayStyle {
+    //     DISPLAY_STYLE.lock().fetch_all()
+    // }
     // pub fn set_shift(&mut self, shift: bool){
     //     self.annunciators.shift = shift;
     // }

@@ -25,7 +25,7 @@ use embassy_rp::gpio::{Level, Output};
 use embassy_rp::gpio::{Input, Pull};
 use embassy_rp::peripherals::{SPI0};
 use embassy_rp::spi;
-use embassy_rp::spi::{Blocking, Spi, ClkPin, Config, MisoPin, MosiPin};
+use embassy_rp::spi::{Blocking, Spi};//, ClkPin, Config, MisoPin, MosiPin};
 
 
 use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13, FONT_9X18};//, ,FONT_10X20 FONT_9X18_BOLD};
@@ -57,24 +57,24 @@ use st7565::modes::GraphicsMode;
 
 use defmt::*;
 
-use embassy_rp::{Peri, PeripheralType};
-use embassy_time::Delay;
-use embassy_time::{Duration, Timer};
+// use embassy_rp::{Peri, PeripheralType};
+// use embassy_time::Delay;
+// use embassy_time::{Duration, Timer};
 
 
 // use embedded_graphics::primitives::{Circle, PrimitiveStyle, Rectangle};
-use embedded_graphics::mono_font::ascii::{ FONT_10X20,  FONT_9X18_BOLD};
+// use embedded_graphics::mono_font::ascii::{ FONT_10X20,  FONT_9X18_BOLD};
 // use embedded_graphics::mono_font::MonoTextStyle;
 // use embedded_graphics::pixelcolor::BinaryColor;
-use embedded_graphics::{prelude::*};
-use embedded_graphics::text::Text;
+// use embedded_graphics::{prelude::*};
+// use embedded_graphics::text::Text;
 
-use embedded_hal::spi::SpiDevice;
-use embedded_hal::digital::{InputPin, OutputPin};
+// use embedded_hal::spi::SpiDevice;
+// use embedded_hal::digital::{InputPin, OutputPin};
 
 
 // use embassy_executor::Spawner;
-use embassy_rp::gpio;
+// use embassy_rp::gpio;
 
 use heapless::{format, String};
 
@@ -131,7 +131,7 @@ async fn main (_spawner: Spawner) {
     
     let mut page_buffer = GraphicsPageBuffer::new();
     
-    let mut stack = stack::Stack::new(0.0, 0.0, 0.1,0.0, false, 3);
+    // let mut stack = stack::Stack::new(0.0, 0.0, 0.1,0.0, false, 3);
 
     let display: ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'_, NoopRawMutex, embassy_rp::spi::Spi<'_, 
                 SPI0, embassy_rp::spi::Blocking>, Output<'_>>, Output<'_>>, DOGL128_6, GraphicsMode<'_, 128, 8>, 128, 64, 8> 
@@ -205,17 +205,18 @@ async fn main (_spawner: Spawner) {
 
     // let mut skip_key = false;  // Can't remember why I wanted to do this?
     // let mut editing : bool = false;
-    info!("before main loop");
+    // info!("before main loop");
 
     // flash_led::FlashLed::new()
     
 
 // This diagnostic will show the current logging level:
+
     trace!("Trace is on");        
     debug!("Debug is on");
     info!("Info is on");
     warn!("Warn is on");
-    error!("Error is on");
+    error!("Error is on\n");
 
 
     // let mut entry_mode = false;
@@ -245,7 +246,7 @@ async fn main (_spawner: Spawner) {
         }; 
         
         // info!("__________Mode in: {}", state);
-        info!("Key pressed---------------> {}", key);
+        // info!("Main: key pressed---------------> {}", key);
         
         if key == KeyName::OnOff {
             display.set_on(!display.is_on());
@@ -283,13 +284,13 @@ async fn main (_spawner: Spawner) {
                         let _ = output.push('0');
 
                         state = State::Calculating;
-                        let ds: DisplayStyle = DisplayStyle::E(3);
-                        display.update_stack_display(Some(output));
+                        // let ds: DisplayStyle = DisplayStyle::E(3);
+                        // display.update_stack_display(Some(output));
                     }
                 }
-                info!("display updated");
+                // info!("display updated");
             } else {
-                info!("Leaving entry mode");
+                // info!("Leaving entry mode");
                 state = State::Calculating;
                 pico_led.set_level(Level::Low);
                 let line = line_edit.value();

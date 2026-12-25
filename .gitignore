@@ -31,3 +31,4 @@ rustc-ice-*.txt
 #Not sure if I'm up for Rust Rover, so I might stick with VSCode
 /.vscode/
 /target/
+/.idea/

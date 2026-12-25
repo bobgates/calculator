@@ -6,7 +6,7 @@
 use crate::display::DisplayStyle;
 // #[derive(Copy, Clone)]
 use spin::Mutex;
-use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+// use defmt::info;//{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 #[derive(Copy, Clone)]
 pub struct Stack(f64, f64, f64, f64, bool, usize);
@@ -73,10 +73,10 @@ pub fn set_lastx(lx: f64) {
 // }
 
 impl Stack {
-    pub fn new(x: f64, y: f64, z: f64, t: f64, changed: bool, index: usize)-> Stack{
-        STACK.lock();
-        Stack( x, y, z, t, changed, index )
-     }
+    // pub fn new(x: f64, y: f64, z: f64, t: f64, changed: bool, index: usize)-> Stack{
+    //     STACK.lock();
+    //     Stack( x, y, z, t, changed, index )
+    //  }
 
      // Rolls the whole stack down and moves x into t position
      pub fn roll_down(){

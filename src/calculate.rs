@@ -1,7 +1,7 @@
 // #![no_std]
 use core::f64::consts::PI;
 use core::panic;
-use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+use defmt::info;//{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 
 use crate::keyboard::{KeyName, OTHER_OPERATOR_KEYS};
@@ -82,7 +82,7 @@ impl <'a>Calculate{
     // }
 
     pub fn process_binary_operator(&mut self, key: KeyName){      // puts result on s tack
-        info!("process_calculate_key: {}", key);    
+        // info!("process_calculate_key: {}", key);    
 
         let mut stack  = Stack::get_all();
         info!("! x = {}, y = {}, z = {}, t = {}", stack.0, stack.1, stack.2, stack.3);

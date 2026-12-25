@@ -6,8 +6,8 @@
 use defmt::{info};//, 
 use heapless::String;
 use crate::keyboard::KeyName;
-use crate::display::num_to_string;
-use crate::stack::DISPLAY_STYLE;
+// use crate::display::num_to_string;
+// use crate::stack::DISPLAY_STYLE;
 
 
 pub const EDIT_LENGTH: usize = 22;      // Two spare characters if there are a couple of off by 1 errors!
@@ -51,9 +51,9 @@ impl LineEdit{
         LineEdit {  /*state,*/ line}
     }
 
-    pub fn get_entry_line(&self)->String<EDIT_LENGTH>{
-        return self.line.clone();
-    }
+    // pub fn get_entry_line(&self)->String<EDIT_LENGTH>{
+    //     return self.line.clone();
+    // }
 
     pub fn value(&self)->Option<f64>{
         let res   = self.line.parse::<f64>();
@@ -62,7 +62,7 @@ impl LineEdit{
 
 
     pub fn clear(&mut self){
-        info!("_________________ clearing line in line.edit");
+        // info!("_________________ clearing line in line.edit");
         self.line.clear();// = String::<EDIT_LENGTH>::new();
 
     }
@@ -144,8 +144,8 @@ impl LineEdit{
             _ => (), //todo!()
         };
                  
-        info!("Num: {}", defmt::Display2Format(&self.line));
-        // info!("Num: {}", (&self.line).into());
+        // info!("\r Num: {}\x1B[Kv", defmt::Display2Format(&self.line));
+        info!("\r\033[KNum: {}         \r", defmt::Display2Format(&self.line));
 
         Some(self.line.clone())
     }

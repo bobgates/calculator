@@ -13,7 +13,7 @@
 
 
 use defmt::Format;//{info, /*error, info, println, warn,*/ Format};
-use defmt::{warn, debug, error, info, trace}; //enables info! for debugging; 
+use defmt::info;//{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 use embassy_time::Timer;
 use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
