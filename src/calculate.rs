@@ -85,7 +85,7 @@ impl <'a>Calculate{
         // info!("process_calculate_key: {}", key);    
 
         let mut stack  = Stack::get_all();
-        info!("! x = {}, y = {}, z = {}, t = {}", stack.0, stack.1, stack.2, stack.3);
+        info!("calculate: ! x = {}, y = {}, z = {}, t = {}", stack.0, stack.1, stack.2, stack.3);
 
         if BINARY_OPERATOR_KEYS.contains(key){
             let x = stack.0;
@@ -112,7 +112,7 @@ impl <'a>Calculate{
         
     }
     pub fn process_unary_operator(&mut self, key: KeyName){
-        info!("Process unary operator: {}", key);
+        info!("calculate: Process unary operator: {}", key);
         if UNARY_OPERATOR_KEYS.contains(key) {
             let x = Stack::get_x();
             // info!("**** degrees x = {}", x);
@@ -149,7 +149,7 @@ impl <'a>Calculate{
     }
 
     pub fn process_other_key(&mut self, key: KeyName){
-        info!("Processing other key {}", key);
+        info!("calculate: Processing other key {}", key);
         if OTHER_OPERATOR_KEYS.contains(key){
             match key {
                 KeyName::RollDown => Stack::roll_down(),

@@ -11,7 +11,10 @@
 
 1. Implement annunciators
 
-Test list 
+----
+Late 25/12/26: On closer inspection, commit 48a2046 is not 100%. Keyboard use works well, except for allowing a shifted key to remain active if it is held down, so creating key press on key release.
+
+
 
 
 

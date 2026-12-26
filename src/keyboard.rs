@@ -22,7 +22,7 @@ use enumset::{enum_set, EnumSet, EnumSetType};
 
 use crate::display::Annunciators;
 
-const SHIFT_KEY_POSITION: (usize, usize) = (1, 0);
+const SHIFT_KEY: (usize, usize) = (1, 0);
 
 // Setting the first to a number starts an auto-numbering system
 #[derive(EnumSetType, Debug, Format)]
@@ -148,6 +148,9 @@ pub struct Keyboard{
     current_key_code: Option<(usize, usize)>,
     current_key: Option<KeyName>,
     raw_key_state: Option<(usize, usize)>,
+    current_row_col: (usize, usize),
+    current_shift_state:bool,
+    shifted_state_count: usize,
     annunciators: Annunciators,
 }
 
@@ -159,7 +162,10 @@ impl Keyboard {
             shifted: false,
             current_key_code: None,
             current_key: None,
+            current_shift_state: false,
+            shifted_state_count: 0,
             raw_key_state: None,
+            current_row_col: (0,0),
             annunciators: Annunciators::new(),
         }
     }
@@ -171,6 +177,7 @@ impl Keyboard {
         let mut down_count = 0;
         let mut n_row = 0;
         let mut n_col = 0;
+
         
         // Scan the keyboard column at a time, looking to see which row button is
         // set high by a column. Count the number of times this happens to reject
@@ -189,12 +196,19 @@ impl Keyboard {
             col.set_low();
         }
         if down_count != 1 {                // If none or more than one key are pressed, ignore
+            if down_count>1 {
+                info!("key 1. Many keys pressed");
+            } else if down_count < 1 {
+                info!("key 1. No keys pressed");
+            }
             self.current_key_code=None;
             self.current_key=None;
             return None;    
         }
 
+        info!("key 2. Code: {}, key: {}", self.current_key_code, self.current_key);
         if self.raw_key_state == Some((n_row, n_col)){  // Waiting for key pressed to be released
+            info!("key 2a waiting release");
             return None;
         }  
         // Doesn't continue intil raw_key_state!= current key state
@@ -204,34 +218,47 @@ impl Keyboard {
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-        if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Orange shift key has been pressed     
+        if (n_row, n_col) == SHIFT_KEY && self.current_key_code != Some(SHIFT_KEY) {     // Orange shift key has been pressed     
 
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
-            if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
-            self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
+            if self.shifted {info!("3 ----- shifted")} else {info!("3 ----- not shifted")};
+            self.current_key_code = Some(SHIFT_KEY); // shift key
+            self.current_shift_state = self.shifted;
         } 
 
-        match self.current_key_code == Some(SHIFT_KEY_POSITION) {
+        match self.current_key_code == Some(SHIFT_KEY) {
             true => {  // Waiting for key pressed to be released
-                info!("Returning None - shift key being held down");
+                info!("4 Returning None - shift key being held down");
                 return None; 
             }
             false => (),
         }
 
+        info!("r: {}, c: {}, pr: {}, pc: {}", self.current_row_col.0, self.current_row_col.1, n_row, n_col);
+        if n_row == self.current_row_col.0 && n_col == self.current_row_col.1 {
+            // info!("5 no change in row-col");
+            return None;
+        } else {
+            info!("6 row-col now: {}, {}", n_row, n_col);
+            self.current_row_col.0 = n_row;
+            self.current_row_col.1 = n_col;
+        }
+
         // Then pick the keyboard mapping depending on
         // whether shift is active or not
         let key = if self.shifted {
-            // info!("Fetching SHIFTED key__________________");
+            info!("7. Fetching SHIFTED key__________________");
             self.shifted=false;
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
         } else {
-            // info!("Fetching UNSHIFTED key________________");        
+            info!("7.Fetching UNSHIFTED key________________");        
             Some( ROW_COL_MAP[n_row][n_col])
         };
+        info!("Key is {}", key);
     
         if self.current_key == key {
+            info!("{}", key);
             return None;        // Need to unpress key before pressing again to get two keys
         }
         self.current_key = key;
