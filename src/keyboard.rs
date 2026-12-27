@@ -138,7 +138,7 @@ pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
     KeyName::RollDown | KeyName::XswapY //| KeyName::Orange Orange, or the shift key, is handled within the code
 );
-
+    
 pub struct Keyboard{
     rows: [Input<'static>; 8],
     cols: [Output<'static>; 6],
@@ -147,12 +147,12 @@ pub struct Keyboard{
 
     current_key_code: Option<(usize, usize)>,
     current_key: Option<KeyName>,
-    raw_key_state: Option<(usize, usize)>,
+    raw_key_state: Option<(usize, usize, bool)>, //rows, cols, shift
     annunciators: Annunciators,
 }
 
 impl Keyboard {
-    pub fn new( row_pins: [Input<'static>; 8], col_pins: [Output<'static>; 6], ) -> Self {       
+    pub fn new( row_pins: [Input<'static>; 8], col_pins: [Output<'static>; 6]) -> Self {       
         Self {
             rows: row_pins,
             cols: col_pins,
@@ -168,9 +168,15 @@ impl Keyboard {
     pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
 // info!("In kbd scan");
 
+        let mut rc:  (Option<usize>, Option<usize>) = (None, None);
+
+
         let mut down_count = 0;
         let mut n_row = 0;
         let mut n_col = 0;
+        // let mut r: usize = 0;
+        // let mut c: usize = 0;
+        // let mut s: bool = false;
         
         // Scan the keyboard column at a time, looking to see which row button is
         // set high by a column. Count the number of times this happens to reject
@@ -194,7 +200,14 @@ impl Keyboard {
             return None;    
         }
 
-        if self.raw_key_state == Some((n_row, n_col)){  // Waiting for key pressed to be released
+//         if self.raw_key_state.is_some(){
+//             (r, c, s) = self.raw_key_state.unwrap();
+//         }
+// info!("row: {}, col: {}, shifted: {}", r, c, s);
+// info!("row: {}, col: {}, shifted: {}", r, c, s);
+
+        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // Waiting for key pressed to be released
+            info!("kbd: 198, not all bits are together");
             return None;
         }  
         // Doesn't continue intil raw_key_state!= current key state
@@ -204,8 +217,9 @@ impl Keyboard {
         // Only one key is pressed, so we can identify it uniquely
         // if it is Orange, then set shifted
 
-        if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Orange shift key has been pressed     
 
+        // Deal with shift key
+        if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
             self.shifted = !self.shifted;  
             self.annunciators.set_shift(self.shifted);
             if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
@@ -214,20 +228,24 @@ impl Keyboard {
 
         match self.current_key_code == Some(SHIFT_KEY_POSITION) {
             true => {  // Waiting for key pressed to be released
-                info!("Returning None - shift key being held down");
+                // info!("Returning None - shift key being held down");
                 return None; 
             }
             false => (),
         }
 
+
         // Then pick the keyboard mapping depending on
         // whether shift is active or not
         let key = if self.shifted {
-            // info!("Fetching SHIFTED key__________________");
+            info!("Fetching SHIFTED key__________________");
             self.shifted=false;
+            self.current_key_code = None;
+            rc = (Some(n_row), Some(n_col));
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+
         } else {
-            // info!("Fetching UNSHIFTED key________________");        
+            info!("Fetching UNSHIFTED key________________");        
             Some( ROW_COL_MAP[n_row][n_col])
         };
     

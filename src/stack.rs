@@ -123,35 +123,6 @@ impl Stack {
         stack.0 
     }
 
-    // pub fn enter_push( x: f64) {
-    //     let mut stack = STACK.lock();//.fetch_all();
-
-    //     stack.3 = stack.2;
-    //     stack.2 = stack.1;
-    //     stack.1 = x;
-    //     stack.0 = x;
-    //     stack.4 = true;
-    //     // Leaves x in y and in x
-    // }
-
-    // Pops and returns bottom, x, value
-    // pub fn pop(&mut self)-> f64 {
-    //     let mut stack = STACK.lock();//.fetch_all();
-
-    //     let temp = stack.0;
-    //     stack.0 = stack.1;
-    //     stack.1 = stack.2;
-    //     stack.2 = stack.3;
-    //     stack.4 = true;
-    //     // Leaves a in a and in z
-    //     temp
-    // }
-
-    // pub fn changed(&mut self)->bool{
-    //     let stack = STACK.lock();//.fetch_all();
-    //     stack.4
-    // }
-
     pub fn get_all() -> (f64, f64, f64, f64, bool, usize){
         let stack = STACK.lock();//.fetch_all();
         (stack.0, stack.1, stack.2, stack.3, stack.4, stack.5)

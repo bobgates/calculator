@@ -145,7 +145,7 @@ impl LineEdit{
         };
                  
         // info!("\r Num: {}\x1B[Kv", defmt::Display2Format(&self.line));
-        info!("\r\033[KNum: {}         \r", defmt::Display2Format(&self.line));
+        info!("{}         \r", defmt::Display2Format(&self.line));
 
         Some(self.line.clone())
     }
