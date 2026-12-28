@@ -2,6 +2,7 @@
 // extern crate alloc;
 
 #![no_std]
+mod annunciators;
 mod calculate;
 use calculate::Calculate;
 

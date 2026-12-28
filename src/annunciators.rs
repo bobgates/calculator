@@ -1,16 +1,31 @@
-pub struct Annunciators {
-    
-    shifted: bool,
-    
-    //<'a>
-    // orange: bool
-    // temp_stack = 
+// #[derive(Copy, Clone)]
+use spin::Mutex;
 
-    // stack: &'a mut [f64;4],
+#[derive(Copy, Clone)]
+pub struct AnnunciatorStruct{
+    shifted:bool,
 }
 
-impl Annunciators{
-    pub fn new()->Self{
-        shifted = false;
+pub static ANNUNCIATORS: Mutex<AnnunciatorStruct> = Mutex::new(AnnunciatorStruct{
+                                                            shifted: false});
+
+impl AnnunciatorStruct{
+    pub fn new()->AnnunciatorStruct{
+        Self{
+            shifted: false,
+        }
     }
+
+    pub fn set_shifted( shifted: bool){
+        ANNUNCIATORS.lock().shifted = shifted;
+    }
+
+    pub fn get_shifted(self)->bool{
+        ANNUNCIATORS.lock().shifted
+    }
+
+
+
 }
+
+
