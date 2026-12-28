@@ -9,7 +9,8 @@
 
 */
 
-use defmt::info; //{warn, debug, error, info, trace}; //enables info! for debugging; 
+use defmt::info;
+use embedded_graphics::primitives::{Line, PrimitiveStyle}; //{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 // use embassy_rp::pio::program::InSource::X;
 use core::f64;//, todo};
@@ -129,7 +130,7 @@ pub struct DisplayStruct <'a>{
     e_font: MonoTextStyle<'a, BinaryColor>,
     number_style: DisplayStyle,
     // on: bool,
-    // annunciators: Annunciators,
+    annunciators: Annunciators,
 }
 
 impl <'a> DisplayStruct <'a>{
@@ -139,6 +140,7 @@ impl <'a> DisplayStruct <'a>{
                 stack_names_font: MonoTextStyle<'a, BinaryColor>,
                 e_font: MonoTextStyle<'a, BinaryColor>,
                 number_style: DisplayStyle,
+                annunciators: Annunciators,
             ) -> Self {
         
         screen.reset(&mut reset_pin, &mut Delay).unwrap();
@@ -161,7 +163,8 @@ impl <'a> DisplayStruct <'a>{
 screen.flush().unwrap();       // Flushes internal buffer to the display
 
 
-        let annunciators = Annunciators::new();
+        
+        // self.annunciators.set_shift(true);
 
         Self {   
             screen, 
@@ -171,7 +174,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
             e_font,
             number_style,
             // on: true,
-            // annunciators,
+            annunciators,
         }
     }
    
@@ -182,9 +185,9 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
     // pub fn get_number_style() -> DisplayStyle {
     //     DISPLAY_STYLE.lock().fetch_all()
     // }
-    // pub fn set_shift(&mut self, shift: bool){
-    //     self.annunciators.shift = shift;
-    // }
+    pub fn set_shift(&mut self, shift: bool){
+        self.annunciators.shift = shift;
+    }
 
     pub fn set_on(&mut self, on: bool) {
         // self.on = on;
@@ -242,20 +245,20 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         let t_str = num_to_string(ds, &st.3);
         self.draw_one_line(Some(t_str),DisplayLine::T );    
 
-        // if self.annunciators.shift {    
-        //     Line::new(Point::new(25,4), Point::new(12,4))
-        //         .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
-        //         .draw(&mut self.screen);
-        //     Line::new(Point::new(25,4), Point::new(25,0))
-        //         .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
-        //         .draw(&mut self.screen);
-        //     Line::new(Point::new(22,2), Point::new(25,0))
-        //         .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
-        //         .draw(&mut self.screen);
-        //     Line::new(Point::new(27,2), Point::new(25,0))
-        //         .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
-        //         .draw(&mut self.screen);
-        // }
+        if self.annunciators.shift {    
+            Line::new(Point::new(25,4), Point::new(12,4))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
+                .draw(&mut self.screen);
+            Line::new(Point::new(25,4), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
+                .draw(&mut self.screen);
+            Line::new(Point::new(22,2), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+                .draw(&mut self.screen);
+            Line::new(Point::new(27,2), Point::new(25,0))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+                .draw(&mut self.screen);
+        }
 
         let mut x_str: String<EDIT_LENGTH>;// = String::new();
         if entry_line.is_some(){ // We have a string already
