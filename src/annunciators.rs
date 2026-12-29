@@ -16,7 +16,7 @@ pub struct Annunciators{
 pub static ANNUNCIATORS: Mutex<Annunciators> = Mutex::new(Annunciators{
                                                             shifted: false,
                                                             menu_updown:true,
-                                                            angle_type:AngleType::grad}
+                                                            angle_type:AngleType::rad}
                                                         );
 
 impl Annunciators{
