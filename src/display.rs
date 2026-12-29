@@ -10,7 +10,7 @@
 */
 use crate::Annunciators;
 use crate::annunciators;
-use crate::annunciators::AngleType::grad;
+// use crate::annunciators::AngleType::Grad;
 use annunciators::AngleType;
 use defmt::info;
 
@@ -100,7 +100,7 @@ impl DisplayStyle {
 // #[derive(Copy)]
 pub struct DisplayStruct <'a>{
     pub screen : ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'a, NoopRawMutex, embassy_rp::spi::Spi<'a, SPI0, embassy_rp::spi::Blocking>, Output<'a>>, Output<'a>>, DOGL128_6, GraphicsMode<'a, 128, 8>, 128, 64, 8>,
-    reset_pin: Output<'a>,
+    _reset_pin: Output<'a>,
     font: MonoTextStyle<'a, BinaryColor>,
     stack_names_font: MonoTextStyle<'a, BinaryColor>,
     e_font: MonoTextStyle<'a, BinaryColor>,
@@ -111,7 +111,7 @@ pub struct DisplayStruct <'a>{
 
 impl <'a> DisplayStruct <'a>{
     pub fn new(mut screen: ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'a, NoopRawMutex, embassy_rp::spi::Spi<'a, SPI0, embassy_rp::spi::Blocking>, Output<'a>>, Output<'a>>, DOGL128_6, GraphicsMode<'a, 128, 8>, 128, 64, 8>,
-                mut reset_pin: Output<'a>, 
+                mut _reset_pin: Output<'a>, 
                 font: MonoTextStyle<'a, BinaryColor>,
                 stack_names_font: MonoTextStyle<'a, BinaryColor>,
                 e_font: MonoTextStyle<'a, BinaryColor>,
@@ -120,7 +120,7 @@ impl <'a> DisplayStruct <'a>{
                 annunciators: Annunciators,
             ) -> Self {
         
-        screen.reset(&mut reset_pin, &mut Delay).unwrap();
+        screen.reset(&mut _reset_pin, &mut Delay).unwrap();
         let num_str: String<20> =  format!("{}", "Screen on").unwrap();//Format!("{}".num);
         let _ =Text::new(&num_str, Point::new(0, 13), font).draw(&mut screen);
     
@@ -130,7 +130,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
 
         Self {   
             screen, 
-            reset_pin,
+            _reset_pin,
             font,
             stack_names_font,
             e_font,
@@ -147,7 +147,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
     // pub fn get_number_style() -> DisplayStyle {
     //     DISPLAY_STYLE.lock().fetch_all()
     // }
-    pub fn set_shift(&mut self, shift: bool){
+    pub fn _set_shift(&mut self, shift: bool){
         self.annunciators.set_shifted(shift);
     }
 
@@ -259,11 +259,11 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         const ANGLE_POS_TOP: i32=4;
 
         match self.annunciators.get_angle_type() {
-            AngleType::degree => {},
-            AngleType::rad => { let _ = Text::new("RAD", 
+            AngleType::Degree => {},
+            AngleType::Rad => { let _ = Text::new("RAD", 
                 Point::new(ANGLE_POS_LEFT+4, ANGLE_POS_TOP),
                 self.angle_font).draw(&mut self.screen);}
-            AngleType::grad => { let _ = Text::new("GRAD", 
+            AngleType::Grad => { let _ = Text::new("GRAD", 
                     Point::new(ANGLE_POS_LEFT, ANGLE_POS_TOP),
                      self.angle_font).draw(&mut self.screen);
             }   

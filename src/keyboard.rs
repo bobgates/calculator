@@ -168,7 +168,7 @@ impl Keyboard {
     pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
 // info!("In kbd scan");
 
-        let mut rc:  (Option<usize>, Option<usize>) = (None, None);
+        // let mut rc:  (Option<usize>, Option<usize>) = (None, None);
 
 
         let mut down_count = 0;
@@ -241,7 +241,7 @@ impl Keyboard {
             info!("Fetching SHIFTED key__________________");
             self.shifted=false;
             self.current_key_code = None;
-            rc = (Some(n_row), Some(n_col));
+            // rc = (Some(n_row), Some(n_col));
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
 
         } else {

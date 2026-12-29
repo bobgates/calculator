@@ -61,25 +61,6 @@ use st7565::modes::GraphicsMode;
 
 use defmt::*;
 
-// use embassy_rp::{Peri, PeripheralType};
-// use embassy_time::Delay;
-// use embassy_time::{Duration, Timer};
-
-
-// use embedded_graphics::primitives::{Circle, PrimitiveStyle, Rectangle};
-// use embedded_graphics::mono_font::ascii::{ FONT_10X20,  FONT_9X18_BOLD};
-// use embedded_graphics::mono_font::MonoTextStyle;
-// use embedded_graphics::pixelcolor::BinaryColor;
-// use embedded_graphics::{prelude::*};
-// use embedded_graphics::text::Text;
-
-// use embedded_hal::spi::SpiDevice;
-// use embedded_hal::digital::{InputPin, OutputPin};
-
-
-// use embassy_executor::Spawner;
-// use embassy_rp::gpio;
-
 use heapless::{format, String};
 
 mod stack;
@@ -286,7 +267,7 @@ async fn main (_spawner: Spawner) {
                         let _ = output.push('0');
 
                         state = State::Calculating;
-                        let ds: DisplayStyle = DisplayStyle::E(3);
+                        let _ds: DisplayStyle = DisplayStyle::E(3);
                         display.update_stack_display(Some(output));
                     }
                 }
