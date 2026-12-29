@@ -20,7 +20,7 @@ use embassy_rp::{gpio::{Input, Output}};//, multicore::current_core};
 
 use enumset::{enum_set, EnumSet, EnumSetType};
 
-use crate::display::Annunciators;
+use crate::annunciators::Annunciators;
 
 const SHIFT_KEY_POSITION: (usize, usize) = (1, 0);
 
@@ -221,7 +221,7 @@ impl Keyboard {
         // Deal with shift key
         if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
             self.shifted = !self.shifted;  
-            self.annunciators.set_shift(self.shifted);
+            self.annunciators.set_shifted(self.shifted);
             if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
             self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
         } 

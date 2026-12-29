@@ -8,7 +8,10 @@ use calculate::Calculate;
 
 use core::{cell::RefCell};
 use cortex_m::asm::delay;
-use crate::{display::Annunciators, keyboard::{ OTHER_OPERATOR_KEYS, UNARY_OPERATOR_KEYS}, stack::Stack}; //KeyName::Number0,
+use crate::{keyboard::{ OTHER_OPERATOR_KEYS, UNARY_OPERATOR_KEYS}, stack::Stack}; //KeyName::Number0,
+
+use annunciators::Annunciators;
+
 
 use {defmt_rtt as _, panic_probe as _};
 
@@ -145,7 +148,7 @@ async fn main (_spawner: Spawner) {
     let e_font = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
     let number_style = DisplayStyle::E(3);
     let annunciators = Annunciators::new();
-    annunciators.set_shift(true);
+    annunciators.get_shifted();
   
     let mut display = DisplayStruct::new(
         display, //: ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'a, NoopRawMutex, embassy_rp::spi::Spi<'a, SPI0, embassy_rp::spi::Blocking>, Output<'a>>, Output<'a>>, DOGL128_6, GraphicsMode<'a, 128, 8>, 128, 64, 8>,
@@ -162,18 +165,10 @@ async fn main (_spawner: Spawner) {
     display.set_on(true);
     let _ = display.screen.flush();
     display.set_on(true);
-    display.set_shift(true);
-
-    //     let num_str: String<20> =  format!("{}", num).unwrap();//Format!("{}".num);
-    //     let _ =Text::new(&num_str, Point::new(0, 13), font)
-    //             .draw(&mut display);
-
-
+    // display.set_shift(true);            // Here for debugging
+    annunciators.set_shifted(false);
 
     display.update_stack_display(None);
-    //     loop{
-        
-    // }
 
     let mut keyboard = Keyboard::new(
         [

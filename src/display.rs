@@ -9,8 +9,8 @@
 
 */
 
+use crate::Annunciators;
 use defmt::info;
-use embedded_graphics::primitives::{Line, PrimitiveStyle}; //{warn, debug, error, info, trace}; //enables info! for debugging; 
 
 // use embassy_rp::pio::program::InSource::X;
 use core::f64;//, todo};
@@ -25,10 +25,9 @@ use embassy_time::Delay;
 use embedded_graphics::mono_font::MonoTextStyle;
 use embedded_graphics::pixelcolor::BinaryColor;
 use embedded_graphics::{prelude::*};
-use embedded_graphics::{
-    text::Text,
-    // primitives::{Line, PrimitiveStyle}
-};
+use embedded_graphics::text::Text;
+use embedded_graphics::primitives::{Line, PrimitiveStyle, Triangle};
+
 
 
 // use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13, FONT_9X18};
@@ -53,13 +52,9 @@ const NAME_LEFT: i32 = 1;
 const COLON_LEFT: i32 = 6;
 const NUM_LEFT: i32 = 15; 
 const NUM_WIDTH: i32 = 9;       // 9 for 9x18 font
-// const X_LABEL_BOTTOM: i32 = LABEL_BOTTOM;
-// const Y_LABEL_BOTTOM: i32 = X_LABEL_BOTTOM - LINE_SPACING;
-// const Z_LABEL_BOTTOM: i32 = X_LABEL_BOTTOM - 2*LINE_SPACING;
-// const T_LABEL_BOTTOM: i32 = X_LABEL_BOTTOM - 3*LINE_SPACING;
-// const T_NUM_BOTTOM: i32 = NUMBER_BOTTOM - 3*LINE_SPACING;
 
-// The HP42S has a 131x16 pixel display - two lines by 22 characters. They look something like 1.6x1, height to width
+// The HP42S has a 131x16 pixel display - two lines by 22 characters. They look 
+//something like 1.6x1, height to width
 // The characters are 5 pixels wide and 7 high. with 1 pixel x spacing.
 //
 //The EA DOGL display I have is 128x64, which is slightly narrower and more than twice as high, but
@@ -98,27 +93,6 @@ impl DisplayStyle {
     }
 }
 
-// #[derive(Copy, Clone)]
-// pub enum AngleType{
-//     Degrees//, Radians, Gradians
-// }
-
-#[derive(Copy, Clone)]
-pub struct Annunciators{
-    shift: bool,
-    // angle_type: AngleType
-}
-
-impl Annunciators {
-    pub fn new()->Self {
-        let shift = false;
-        Annunciators { shift }
-    }
-
-    pub fn set_shift(mut self, shift_on: bool){
-        self.shift = shift_on;
-    }
-}
 
 // #[derive(EnumSetType, Debug, Format)]
 // #[derive(Copy)]
@@ -144,19 +118,6 @@ impl <'a> DisplayStruct <'a>{
             ) -> Self {
         
         screen.reset(&mut reset_pin, &mut Delay).unwrap();
-//         screen.flush().unwrap();
-//         screen.set_display_on(true).unwrap();
-
-//         let font = MonoTextStyle::new(&FONT_9X18, BinaryColor::On);
-//         let _ =Text::new("Hello", Point::new(0, 13), e_font).draw(&mut screen);
-
-// info!("--- In DisplayStruct::new()");
-
-// screen.flush().unwrap(); 
-        // screen.set_display_on(true).unwrap();
-
-        
-
         let num_str: String<20> =  format!("{}", "Screen on").unwrap();//Format!("{}".num);
         let _ =Text::new(&num_str, Point::new(0, 13), font).draw(&mut screen);
     
@@ -186,7 +147,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
     //     DISPLAY_STYLE.lock().fetch_all()
     // }
     pub fn set_shift(&mut self, shift: bool){
-        self.annunciators.shift = shift;
+        self.annunciators.set_shifted(shift);
     }
 
     pub fn set_on(&mut self, on: bool) {
@@ -245,7 +206,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         let t_str = num_to_string(ds, &st.3);
         self.draw_one_line(Some(t_str),DisplayLine::T );    
 
-        if self.annunciators.shift {    
+        if self.annunciators.get_shifted() {    
             Line::new(Point::new(25,4), Point::new(12,4))
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
                 .draw(&mut self.screen);
@@ -259,6 +220,19 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
                 .draw(&mut self.screen);
         }
+
+        if self.annunciators.get_menu_updown() {
+            Triangle::new(Point::new(0,10), Point::new(6,10), Point::new(3,15))
+                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+                .draw(&mut self.screen);
+
+
+
+
+        }
+
+
+
 
         let mut x_str: String<EDIT_LENGTH>;// = String::new();
         if entry_line.is_some(){ // We have a string already
