@@ -32,7 +32,7 @@ use embassy_rp::spi;
 use embassy_rp::spi::{Blocking, Spi};//, ClkPin, Config, MisoPin, MosiPin};
 
 
-use embedded_graphics::mono_font::ascii::{FONT_6X10, FONT_7X13, FONT_9X18};//, ,FONT_10X20 FONT_9X18_BOLD};
+use embedded_graphics::mono_font::ascii::{FONT_4X6, FONT_6X10, FONT_7X13, FONT_9X18};//, ,FONT_10X20 FONT_9X18_BOLD};
 // use profont::PROFONT_14_POINT;
 use embedded_graphics::mono_font::MonoTextStyle;
 use embedded_graphics::pixelcolor::BinaryColor;
@@ -147,8 +147,9 @@ async fn main (_spawner: Spawner) {
     let stacknames_font = MonoTextStyle::new(&FONT_7X13, BinaryColor::On);
     let e_font = MonoTextStyle::new(&FONT_6X10, BinaryColor::On);
     let number_style = DisplayStyle::E(3);
+    let angle_font = MonoTextStyle::new(&FONT_4X6,BinaryColor::On );
     let annunciators = Annunciators::new();
-    annunciators.get_shifted();
+    annunciators.show_shifted_icon();
   
     let mut display = DisplayStruct::new(
         display, //: ST7565<SPIInterface<embassy_embedded_hal::shared_bus::blocking::spi::SpiDeviceWithConfig<'a, NoopRawMutex, embassy_rp::spi::Spi<'a, SPI0, embassy_rp::spi::Blocking>, Output<'a>>, Output<'a>>, DOGL128_6, GraphicsMode<'a, 128, 8>, 128, 64, 8>,
@@ -157,6 +158,7 @@ async fn main (_spawner: Spawner) {
         stacknames_font, //: MonoTextStyle<'a, BinaryColor>,
         e_font, //: MonoTextStyle<'a, BinaryColor>,
         number_style,
+        angle_font,
         annunciators,
         // &mut stack_view
     );

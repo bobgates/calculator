@@ -8,8 +8,10 @@
     day.
 
 */
-
 use crate::Annunciators;
+use crate::annunciators;
+use crate::annunciators::AngleType::grad;
+use annunciators::AngleType;
 use defmt::info;
 
 // use embassy_rp::pio::program::InSource::X;
@@ -103,7 +105,7 @@ pub struct DisplayStruct <'a>{
     stack_names_font: MonoTextStyle<'a, BinaryColor>,
     e_font: MonoTextStyle<'a, BinaryColor>,
     number_style: DisplayStyle,
-    // on: bool,
+    angle_font:  MonoTextStyle<'a, BinaryColor>,
     annunciators: Annunciators,
 }
 
@@ -114,6 +116,7 @@ impl <'a> DisplayStruct <'a>{
                 stack_names_font: MonoTextStyle<'a, BinaryColor>,
                 e_font: MonoTextStyle<'a, BinaryColor>,
                 number_style: DisplayStyle,
+                angle_font: MonoTextStyle<'a, BinaryColor>,
                 annunciators: Annunciators,
             ) -> Self {
         
@@ -122,9 +125,7 @@ impl <'a> DisplayStruct <'a>{
         let _ =Text::new(&num_str, Point::new(0, 13), font).draw(&mut screen);
     
 screen.flush().unwrap();       // Flushes internal buffer to the display
-
-
-        
+    
         // self.annunciators.set_shift(true);
 
         Self {   
@@ -134,7 +135,7 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
             stack_names_font,
             e_font,
             number_style,
-            // on: true,
+            angle_font,
             annunciators,
         }
     }
@@ -191,13 +192,8 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
     pub fn update_stack_display(&mut self, entry_line: Option<String<EDIT_LENGTH>> ) {
         
         self.screen.clear(BinaryColor::Off);        
-
-        let ds = DISPLAY_STYLE.lock().fetch_all();
-        
+        let ds = DISPLAY_STYLE.lock().fetch_all();        
         let st = Stack::get_all(); // This doesn't get numbers in current entry...
-
-//info!("usd----- x is {}, y is {}, z is {}, t is {}, changed is {}", st.0, st.1, st.2, st.3, st.4);
-
 
         let y_str = num_to_string(ds, &st.1);
         self.draw_one_line(Some(y_str),  DisplayLine::Y );            
@@ -205,50 +201,74 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
         self.draw_one_line(Some(z_str),DisplayLine::Z );            
         let t_str = num_to_string(ds, &st.3);
         self.draw_one_line(Some(t_str),DisplayLine::T );    
+        let mut x_str: String<EDIT_LENGTH>;// = String::new();
+        if entry_line.is_some(){ // We have a string already
+            x_str = entry_line.unwrap();
+            let _ = x_str.push('_');
+        } else {
+            x_str = num_to_string(ds, &st.0);
+        }
+        self.draw_one_line(Some(x_str),  DisplayLine::X );
 
-        if self.annunciators.get_shifted() {    
-            Line::new(Point::new(25,4), Point::new(12,4))
+
+        if self.annunciators.show_shifted_icon() {  
+            const LEFT: i32  = 16;
+            const RIGHT: i32 = LEFT+LENGTH;
+            const TOP: i32 = 0;
+            const LENGTH: i32 = 13;
+            const BOTTOM:i32 = 4;
+            const ARROW_HEAD_LENGTH: i32 = 2;
+            const ARROW_HEAD_WIDTH: i32 = 2;
+            
+            Line::new(Point::new(LEFT,BOTTOM), Point::new(RIGHT,BOTTOM))
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
                 .draw(&mut self.screen);
-            Line::new(Point::new(25,4), Point::new(25,0))
+            Line::new(Point::new(RIGHT,BOTTOM), Point::new(RIGHT, TOP))
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 2))    
                 .draw(&mut self.screen);
-            Line::new(Point::new(22,2), Point::new(25,0))
+            Line::new(Point::new(RIGHT,TOP), Point::new(RIGHT+ARROW_HEAD_WIDTH,TOP+ARROW_HEAD_LENGTH))
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
                 .draw(&mut self.screen);
-            Line::new(Point::new(27,2), Point::new(25,0))
+            Line::new(Point::new(RIGHT,TOP), Point::new(RIGHT-ARROW_HEAD_WIDTH-1,TOP+ARROW_HEAD_LENGTH))
                 .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
                 .draw(&mut self.screen);
         }
 
         if self.annunciators.get_menu_updown() {
-            Triangle::new(Point::new(0,10), Point::new(6,10), Point::new(3,15))
-                .into_styled(PrimitiveStyle::with_stroke(BinaryColor::On, 1))    
+            const BASE_WIDTH: i32 = 6;
+            const HEIGHT: i32 = 4;
+            const GAP: i32 = 3;
+            const LEFT: i32 = 0;
+            const TOP: i32 = 0;
+            Triangle::new(Point::new(LEFT,TOP), 
+                          Point::new(LEFT+BASE_WIDTH,TOP), 
+                          Point::new(LEFT+BASE_WIDTH/2,TOP+HEIGHT))
+                .into_styled(PrimitiveStyle::with_fill(BinaryColor::On))    
+                .draw(&mut self.screen);
+
+            Triangle::new(Point::new(LEFT+BASE_WIDTH/2+GAP,TOP+HEIGHT), 
+                          Point::new(LEFT+BASE_WIDTH+GAP ,TOP), 
+                          Point::new(LEFT+BASE_WIDTH*3/2+GAP, TOP+HEIGHT))
+                .into_styled(PrimitiveStyle::with_fill(BinaryColor::On))    
                 .draw(&mut self.screen);
 
 
-
-
         }
 
+        const ANGLE_POS_LEFT: i32 = 55;
+        const ANGLE_POS_TOP: i32=4;
 
-
-
-        let mut x_str: String<EDIT_LENGTH>;// = String::new();
-        if entry_line.is_some(){ // We have a string already
-            // info!("--- in update_stack_display: entry_line is some: ");
-            x_str = entry_line.unwrap();
-            
-            // for c in x_str.chars() {
-            //     info!("x_str: {}",c);
-            // }
-            let _ = x_str.push('_');
-        } else {
-            x_str = num_to_string(ds, &st.0);
+        match self.annunciators.get_angle_type() {
+            AngleType::degree => {},
+            AngleType::rad => { let _ = Text::new("RAD", 
+                Point::new(ANGLE_POS_LEFT+4, ANGLE_POS_TOP),
+                self.angle_font).draw(&mut self.screen);}
+            AngleType::grad => { let _ = Text::new("GRAD", 
+                    Point::new(ANGLE_POS_LEFT, ANGLE_POS_TOP),
+                     self.angle_font).draw(&mut self.screen);
+            }   
         }
-        self.draw_one_line(Some(x_str),  DisplayLine::X );    
-        self.screen.flush().unwrap();          
-        
+        self.screen.flush().unwrap();                  
     }
 
     // returns string with letter replaced. Used to replace E with a space

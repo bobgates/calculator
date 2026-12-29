@@ -3,7 +3,7 @@ use spin::Mutex;
 
 
 #[derive(Copy, Clone)]
-enum AngleType {Degree, Rad, Grad,}
+pub enum AngleType {degree, rad, grad,}
 
 
 #[derive(Copy, Clone)]
@@ -11,21 +11,20 @@ pub struct Annunciators{
     menu_updown: bool,
     shifted:bool,
     angle_type: AngleType,
-
 }
 
 pub static ANNUNCIATORS: Mutex<Annunciators> = Mutex::new(Annunciators{
                                                             shifted: false,
                                                             menu_updown:true,
-                                                            angle_type:AngleType::Grad}
+                                                            angle_type:AngleType::grad}
                                                         );
 
 impl Annunciators{
     pub fn new()->Annunciators{
         Self{
-            menu_updown: false,
-            shifted: false,
-            angle_type: AngleType::Grad
+            menu_updown: true,
+            shifted: true,
+            angle_type: AngleType::degree
 
         }
     }
@@ -34,7 +33,7 @@ impl Annunciators{
         ANNUNCIATORS.lock().shifted = shifted;
     }
 
-    pub fn get_shifted(self)->bool{
+    pub fn show_shifted_icon(self)->bool{
         ANNUNCIATORS.lock().shifted
     }
 
