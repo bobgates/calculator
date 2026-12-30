@@ -263,10 +263,10 @@ screen.flush().unwrap();       // Flushes internal buffer to the display
             AngleType::Rad => { let _ = Text::new("RAD", 
                 Point::new(ANGLE_POS_LEFT+4, ANGLE_POS_TOP),
                 self.angle_font).draw(&mut self.screen);}
-            AngleType::Grad => { let _ = Text::new("GRAD", 
-                    Point::new(ANGLE_POS_LEFT, ANGLE_POS_TOP),
-                     self.angle_font).draw(&mut self.screen);
-            }   
+            // AngleType::Grad => { let _ = Text::new("GRAD", 
+            //         Point::new(ANGLE_POS_LEFT, ANGLE_POS_TOP),
+            //          self.angle_font).draw(&mut self.screen);
+            // }   
         }
         self.screen.flush().unwrap();                  
     }

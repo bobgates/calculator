@@ -207,7 +207,7 @@ impl Keyboard {
 // info!("row: {}, col: {}, shifted: {}", r, c, s);
 
         if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // Waiting for key pressed to be released
-            info!("kbd: 198, not all bits are together");
+            info!("kbd: 210, not all bits are together");
             return None;
         }  
         // Doesn't continue intil raw_key_state!= current key state
@@ -220,7 +220,7 @@ impl Keyboard {
 
         // Deal with shift key
         if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
-            self.shifted = !self.shifted;  
+            self.shifted = true;// !self.shifted;  
             self.annunciators.set_shifted(self.shifted);
             if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
             self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
@@ -228,7 +228,7 @@ impl Keyboard {
 
         match self.current_key_code == Some(SHIFT_KEY_POSITION) {
             true => {  // Waiting for key pressed to be released
-                // info!("Returning None - shift key being held down");
+                info!("Returning None - shift key being held down");
                 return None; 
             }
             false => (),

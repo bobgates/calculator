@@ -3,7 +3,7 @@ use spin::Mutex;
 
 
 #[derive(Copy, Clone)]
-pub enum AngleType {Degree, Rad, Grad,}
+pub enum AngleType {Degree, Rad}//, Grad,}
 
 
 #[derive(Copy, Clone)]

@@ -1,11 +1,11 @@
 [target.'cfg(all(target_arch = "arm", target_os = "none"))']
-# runner = "probe-rs run --chip RP235X"
+runner = "probe-rs run --chip RP235X #--connect-under-reset"
 # runner = "elf2uf2-rs -d"
-runner = "picotool load -u -v -x -t elf"
+# runner = "picotool load -u -v -x -t elf"
 
 
 [build]
 target = "thumbv8m.main-none-eabihf"
 
 [env]
-DEFMT_LOG = "info"  #"trace" # "debug" #"info" # "warn" # "error" # ALL LOWER case
+DEFMT_LOG = "debug"  #"trace" # "debug" #"info" # "warn" # "error" # ALL LOWER case

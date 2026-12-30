@@ -27,8 +27,8 @@ edition = "2024"
     "critical-section-impl",
     "rp235xa",
     "binary-info",
-    "rom-func-cache",
-    "rom-v2-intrinsics",   # Supposed to enable the new rom-v2 intrinsics, but doesn't seem to work yet 
+    # "rom-func-cache",
+    # "rom-v2-intrinsics",   # Supposed to enable the new rom-v2 intrinsics, but doesn't seem to work yet 
   ] }
 
 
