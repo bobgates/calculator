@@ -143,9 +143,12 @@ pub struct Keyboard{
     rows: [Input<'static>; 8],
     cols: [Output<'static>; 6],
     shifted: bool,
+    shift_already_on: bool,
     // 
 
+    previous_key_code: Option<(usize, usize)>,
     current_key_code: Option<(usize, usize)>,
+    previous_key: Option<KeyName>,
     current_key: Option<KeyName>,
     raw_key_state: Option<(usize, usize, bool)>, //rows, cols, shift
     annunciators: Annunciators,
@@ -157,6 +160,9 @@ impl Keyboard {
             rows: row_pins,
             cols: col_pins,
             shifted: false,
+            shift_already_on: false,
+            previous_key_code: None,
+            previous_key: None,
             current_key_code: None,
             current_key: None,
             raw_key_state: None,
@@ -166,10 +172,6 @@ impl Keyboard {
 
  //******************************************************************************** */
     pub async fn scan(&mut self) ->  Option<KeyName> {//Option<u8> {
-// info!("In kbd scan");
-
-        // let mut rc:  (Option<usize>, Option<usize>) = (None, None);
-
 
         let mut down_count = 0;
         let mut n_row = 0;
@@ -200,14 +202,9 @@ impl Keyboard {
             return None;    
         }
 
-//         if self.raw_key_state.is_some(){
-//             (r, c, s) = self.raw_key_state.unwrap();
-//         }
-// info!("row: {}, col: {}, shifted: {}", r, c, s);
-// info!("row: {}, col: {}, shifted: {}", r, c, s);
-
+        // if the one key is the same as previous, return none.
         if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // Waiting for key pressed to be released
-            info!("kbd: 210, not all bits are together");
+            info!("current key state is same as previous, returning None");
             return None;
         }  
         // Doesn't continue intil raw_key_state!= current key state
@@ -219,20 +216,14 @@ impl Keyboard {
 
 
         // Deal with shift key
-        if (n_row, n_col) == SHIFT_KEY_POSITION && self.current_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
-            self.shifted = true;// !self.shifted;  
+        if (n_row, n_col) == SHIFT_KEY_POSITION && self.previous_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
+            self.shifted = !self.shifted;  
             self.annunciators.set_shifted(self.shifted);
-            if self.shifted {info!("----- shifted")} else {info!("----- not shifted")};
+            if self.shifted {info!("----- shifted")} else {info!("----- NOT shifted")};
             self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
+            return None;
         } 
 
-        match self.current_key_code == Some(SHIFT_KEY_POSITION) {
-            true => {  // Waiting for key pressed to be released
-                info!("Returning None - shift key being held down");
-                return None; 
-            }
-            false => (),
-        }
 
 
         // Then pick the keyboard mapping depending on
@@ -240,16 +231,23 @@ impl Keyboard {
         let key = if self.shifted {
             info!("Fetching SHIFTED key__________________");
             self.shifted=false;
+            self.shift_already_on = true;
+            self.annunciators.set_shifted(false);
             self.current_key_code = None;
             // rc = (Some(n_row), Some(n_col));
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
-
         } else {
-            info!("Fetching UNSHIFTED key________________");        
-            Some( ROW_COL_MAP[n_row][n_col])
+            if self.shift_already_on {
+                info!("Shift already on - returning None");
+                None
+            } else {
+                info!("Fetching UNSHIFTED key________________");        
+                Some( ROW_COL_MAP[n_row][n_col])
+            }
         };
     
         if self.current_key == key {
+            info!("self.current_key is {}", key);
             return None;        // Need to unpress key before pressing again to get two keys
         }
         self.current_key = key;
