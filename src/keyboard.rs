@@ -62,7 +62,7 @@ pub enum KeyName{
     Back,
     Up,
     Down,       
-    Orange,     //35
+    Shift,     //35
     Exit,
     DecimalPoint,
     RunStop,
@@ -90,18 +90,18 @@ pub const ENTER_AND_EDIT_ENTRY_MODE: EnumSet<KeyName> = enum_set!(
     KeyName::E );
 
 pub const WORK_IN_ENTRY_MODE: EnumSet<KeyName> = enum_set!( 
-    KeyName::PlusMinus | KeyName::Back | KeyName::Orange |
+    KeyName::PlusMinus | KeyName::Back | KeyName::Shift |
     KeyName::Number0 | KeyName::Number1 | KeyName::Number2 |    // These all work in stack mode
     KeyName::Number3 |  KeyName::Number4 |  KeyName::Number5 |  // when you're in number entry mode
     KeyName::Number6 |  KeyName::Number7 |  KeyName::Number8 |  
     KeyName::Number9 | KeyName::DecimalPoint | 
-    KeyName::E );// Works in number mode
+    KeyName::E );  // Works in number mode
 
 
 
 static ROW_COL_MAP: [[KeyName; 6]; 8] = [
     [KeyName::Exit, KeyName::Number0, KeyName::DecimalPoint, KeyName::Error,  KeyName::RunStop, KeyName::Plus],
-    [KeyName::Orange, KeyName::Number1, KeyName::Number2, KeyName::Error,  KeyName::Number3, KeyName::Minus],
+    [KeyName::Shift, KeyName::Number1, KeyName::Number2, KeyName::Error,  KeyName::Number3, KeyName::Minus],
     [KeyName::Down, KeyName::Number4, KeyName::Number5, KeyName::Error,  KeyName::Number6,KeyName::Multiply],
     [KeyName::Up, KeyName::Number7, KeyName::Number8, KeyName::Error, KeyName::Number9, KeyName::Divide],
     [KeyName::Enter, KeyName::Enter, KeyName::XswapY, KeyName::PlusMinus, KeyName::E, KeyName::Back],
@@ -112,7 +112,7 @@ static ROW_COL_MAP: [[KeyName; 6]; 8] = [
 
 static SHIFTED_ROW_COL_MAP: [[KeyName; 6]; 8] = [
     [KeyName::OnOff, KeyName::TopFn, KeyName::Show, KeyName::Error, KeyName::Program,  KeyName::Catalog],
-    [KeyName::Orange, KeyName::Assign, KeyName::Custom, KeyName::Error,  KeyName::PgmFcn, KeyName::Print],
+    [KeyName::Shift, KeyName::Assign, KeyName::Custom, KeyName::Error,  KeyName::PgmFcn, KeyName::Print],
     [KeyName::Down, KeyName::Base, KeyName::Convert, KeyName::Error,  KeyName::Flags, KeyName::Prob],
     [KeyName::Up, KeyName::Solver, KeyName::Integrate, KeyName::Error, KeyName::Matrix, KeyName::Stat],
     [KeyName::Alpha, KeyName::Alpha, KeyName::LastX, KeyName::Modes, KeyName::Disp, KeyName::Clear],
@@ -136,7 +136,7 @@ pub const UNARY_OPERATOR_KEYS: EnumSet<KeyName> = enum_set!(
 );
 
 pub const OTHER_OPERATOR_KEYS:  EnumSet<KeyName> = enum_set!(
-    KeyName::RollDown | KeyName::XswapY //| KeyName::Orange Orange, or the shift key, is handled within the code
+    KeyName::RollDown | KeyName::XswapY //| KeyName::Shift is handled within the code
 );
     
 pub struct Keyboard{
@@ -176,9 +176,6 @@ impl Keyboard {
         let mut down_count = 0;
         let mut n_row = 0;
         let mut n_col = 0;
-        // let mut r: usize = 0;
-        // let mut c: usize = 0;
-        // let mut s: bool = false;
         
         // Scan the keyboard column at a time, looking to see which row button is
         // set high by a column. Count the number of times this happens to reject
@@ -202,34 +199,36 @@ impl Keyboard {
             return None;    
         }
 
-        // if the one key is the same as previous, return none.
-        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // Waiting for key pressed to be released
-            info!("current key state is same as previous, returning None");
+        // Waiting for key pressed to be released - if this key is the same as previous, return none.
+        info!("\nOn entry to scan:\nkbd: shifted: {}", self.shifted);
+        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // 
+            info!("kbd: current key state is row: {}, col: {}, shifted: {} same as previous", n_row, n_col, self.shifted);
             return None;
         }  
+        self.raw_key_state = Some((n_row, n_col, self.shifted));
+        
         // Doesn't continue intil raw_key_state!= current key state
-
-
         // At this point, we have a unique key, a row and column.
         // Only one key is pressed, so we can identify it uniquely
-        // if it is Orange, then set shifted
-
+        // if it is Shift (the orange key), then set shifted.
 
         // Deal with shift key
-        if (n_row, n_col) == SHIFT_KEY_POSITION && self.previous_key_code != Some(SHIFT_KEY_POSITION) {     // Shift key has been pressed     
-            self.shifted = !self.shifted;  
-            self.annunciators.set_shifted(self.shifted);
-            if self.shifted {info!("----- shifted")} else {info!("----- NOT shifted")};
-            self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
-            return None;
-        } 
-
-
-
+        if (n_row, n_col) == SHIFT_KEY_POSITION  {     // Shift key has been pressed     
+            if self.previous_key_code != Some(SHIFT_KEY_POSITION){
+                self.shifted = !self.shifted; 
+                self.annunciators.set_shifted(self.shifted);
+                if self.shifted {info!("kbd: ----- shifted")} else {info!("kbd: ----- NOT shifted")};
+                self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
+                return None;
+            } else {
+                info!("kbd: Shift key already pressed - returning None");
+                return None;
+            }    
+        }
         // Then pick the keyboard mapping depending on
         // whether shift is active or not
         let key = if self.shifted {
-            info!("Fetching SHIFTED key__________________");
+            info!("kbd: Fetching SHIFTED key__________________");
             self.shifted=false;
             self.shift_already_on = true;
             self.annunciators.set_shifted(false);
@@ -238,16 +237,16 @@ impl Keyboard {
             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
         } else {
             if self.shift_already_on {
-                info!("Shift already on - returning None");
+                info!("kbd: Shift already on - returning None");
                 None
             } else {
-                info!("Fetching UNSHIFTED key________________");        
+                info!("kbd: Fetching UNSHIFTED key________________");        
                 Some( ROW_COL_MAP[n_row][n_col])
             }
         };
     
         if self.current_key == key {
-            info!("self.current_key is {}", key);
+            info!("kbd: self.current_key is {}", key);
             return None;        // Need to unpress key before pressing again to get two keys
         }
         self.current_key = key;

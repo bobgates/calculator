@@ -228,7 +228,6 @@ async fn main(_spawner: Spawner) {
         let key = match keyboard.scan().await {
             Some(k) => k,
             None => {
-                // info!("Returns none");
                 continue;
             }
         };
@@ -250,17 +249,17 @@ async fn main(_spawner: Spawner) {
                 pico_led.set_level(Level::High);
                 line_edit.clear();
 
-                debug!(">>>>  We're going to start number entry with {}", key);
+                debug!(">>>> main: start number entry with {}", key);
             }
         }
-
         // Next: hitting anything stops entry, but now I need to take action
         // according to what is pressed. For example, Enter would push X,
         // duplicating it into Y
 
         if state == State::Entry {
+            info!("main loop: state==Entry, key pressed: {}", key);
             if WORK_IN_ENTRY_MODE.contains(key) {
-                match line_edit.process_number_keys(key) {
+                match line_edit.process_entry_keys(key) {
                     Some(s) => {
                         display.update_stack_display(Some(s));
                     }
@@ -273,16 +272,17 @@ async fn main(_spawner: Spawner) {
 
                         state = State::Calculating;
                         let _ds: DisplayStyle = DisplayStyle::E(3);
-                        display.update_stack_display(Some(output));
                     }
                 }
-                // info!("display updated");
             } else {
-                // info!("Leaving entry mode");
-                state = State::Calculating;
+                display.update_stack_display(None);
                 pico_led.set_level(Level::Low);
                 let line = line_edit.value();
-
+                info!(
+                    "main loop: changing state to Calculating; key pressed: {}",
+                    key
+                );
+                state = State::Calculating;
                 if line.is_some() {
                     Stack::set_x(line.unwrap()); // Unwrap onto stack
                     stack::set_lastx(line.unwrap()); // Unwrap into last_x as well
@@ -293,6 +293,8 @@ async fn main(_spawner: Spawner) {
         }
 
         if state == State::Calculating {
+            info!("main loop: Calculating; key pressed: {}", key);
+
             if BINARY_OPERATOR_KEYS.contains(key) {
                 calculate.process_binary_operator(key);
             } else if UNARY_OPERATOR_KEYS.contains(key) {
@@ -305,8 +307,8 @@ async fn main(_spawner: Spawner) {
                 // info!("stack: x = {}, y = {}, z = {}, t = {}", s.0, s.1, s.2, s.3 );
                 Stack::push_x();
                 display.update_stack_display(None);
-            } else if key == KeyName::Orange {
-                info!("key is Orange: about to call usd in main --------- MIGHT BE ISSUE HERE");
+            } else if key == KeyName::Shift {
+                info!("key is Shift: about to call usd in main --------- MIGHT BE ISSUE HERE");
                 // display.set_shift(orange_shift_active);
                 display.update_stack_display(None);
             } else {
@@ -314,7 +316,5 @@ async fn main(_spawner: Spawner) {
             }
             display.update_stack_display(None);
         }
-
-        // info!("__________Mode out: {}", state);
     }
 }

@@ -235,6 +235,7 @@ impl<'a> DisplayStruct<'a> {
         self.draw_one_line(Some(x_str), DisplayLine::X);
 
         if self.annunciators.show_shifted_icon() {
+            info!("\n\nshow_shifted_icon is true\n\n");
             const LEFT: i32 = 16;
             const LENGTH: i32 = 13;
             const RIGHT: i32 = LEFT + LENGTH;
@@ -298,7 +299,7 @@ impl<'a> DisplayStruct<'a> {
                     self.angle_font,
                 )
                 .draw(&mut self.screen);
-            } // AngleType::Grad => { let _ = Text::new("GRAD",
+            } // AngleType::Grad => { let _ = Text::new("GRAD",         // ****** left here for once Grad is implemented (ie never)
               //         Point::new(ANGLE_POS_LEFT, ANGLE_POS_TOP),
               //          self.angle_font).draw(&mut self.screen);
               // }

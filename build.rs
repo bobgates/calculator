@@ -11,23 +11,6 @@ use std::io::Write;
 use std::path::PathBuf;
 
 fn main() {
-    // let out = &PathBuf::from(env::var_os("OUT_DIR").unwrap());
-    // File::create(out.join("memory.x"))
-    //     .unwrap()
-    //     .write_all(include_bytes!("memory.x"))
-    //     .unwrap();
-    // println!("cargo:rustc-link-search={}", out.display());
-
-    // // By default, Cargo will re-run a build script whenever
-    // // any file in the project changes. By specifying `memory.x`
-    // // here, we ensure the build script is only re-run when
-    // // `memory.x` is changed.
-    // println!("cargo:rerun-if-changed=memory.x");
-
-    // println!("cargo:rustc-link-arg-bins=--nmagic");
-    // println!("cargo:rustc-link-arg-bins=-Tlink.x");
-    // println!("cargo:rustc-link-arg-bins=-Tdefmt.x");
-
     println!("cargo::rustc-check-cfg=cfg(rp2350)");
 
     // Put the linker script somewhere the linker can find it
@@ -38,7 +21,7 @@ fn main() {
     let contents = read_to_string(".pico-rs")
         .map(|s| s.trim().to_string().to_lowercase())
         .unwrap_or_else(|e| {
-            eprintln!("Failed to read file: {}", e);
+            eprintln!("build.main: Failed to read file: {}", e);
             String::new()
         });
 
