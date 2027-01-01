@@ -16,7 +16,8 @@ use annunciators::Annunciators;
 
 use {defmt_rtt as _, panic_probe as _};
 
-use defmt::{debug, error, info, trace, warn}; //enables info! for debugging; 
+use defmt::*;
+// use defmt::{debug, error, info, trace, warn}; //enables info! for debugging;
 
 mod display;
 use display::DisplayStruct;
@@ -51,19 +52,19 @@ use keyboard::{
 
 mod eng_fmt;
 
+use heapless::{String, format};
+
 mod line_edit;
 use line_edit::LineEdit;
 
 use line_edit::EDIT_LENGTH;
 
+// use memchr::memchr;
+
 use st7565::GraphicsPageBuffer;
 use st7565::ST7565;
 use st7565::displays::DOGL128_6;
 use st7565::modes::GraphicsMode;
-
-use defmt::*;
-
-use heapless::{String, format};
 
 mod stack;
 

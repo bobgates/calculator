@@ -54,11 +54,21 @@ fn main() {
     println!("cargo::rustc-cfg=rp2350");
     println!("cargo:rerun-if-changed=rp2350.x");
 
-    // let re = Regex::new(r"target = .*").unwrap();
-    // let config_toml = include_str!(".cargo/config.toml");
-    // let result = re.replace(config_toml, format!("target = \"{}\"", target));
-    // let mut f = File::create(".cargo/config.toml").unwrap();
-    // f.write_all(result.as_bytes()).unwrap();
+    let config_toml = include_str!(".cargo/config.toml");
+    let target_line = format!("target = \"{}\"", target);
+    let mut result = String::new();
+
+    for line in config_toml.lines() {
+        if line.trim_start().starts_with("target = ") {
+            result.push_str(&target_line);
+        } else {
+            result.push_str(line);
+        }
+        result.push('\n');
+    }
+
+    let mut f = File::create(".cargo/config.toml").unwrap();
+    f.write_all(result.as_bytes()).unwrap();
 
     println!("cargo:rerun-if-changed=build.rs");
 }
