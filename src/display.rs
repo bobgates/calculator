@@ -111,6 +111,7 @@ pub struct DisplayStruct<'a> {
         64,
         8,
     >,
+    on: bool,
     _reset_pin: Output<'a>,
     font: MonoTextStyle<'a, BinaryColor>,
     stack_names_font: MonoTextStyle<'a, BinaryColor>,
@@ -182,7 +183,7 @@ impl<'a> DisplayStruct<'a> {
         self.screen.set_display_on(on).unwrap();
 
         let _ = self.screen.flush();
-        self.screen.set_display_on(true).unwrap();
+        self.screen.set_display_on(on).unwrap();
 
         // This code can be in or out:
         let num_str: String<EDIT_LENGTH> = format!("{}", "Power on").unwrap(); //Format!("{}".num);
@@ -191,8 +192,8 @@ impl<'a> DisplayStruct<'a> {
     }
 
     pub fn is_on(&self) -> bool {
-        // self.on
-        true
+        self.on
+        //  true
     }
 
     /// Takes an option to an entry line. If you want to show characters
@@ -219,11 +220,11 @@ impl<'a> DisplayStruct<'a> {
         let st = Stack::get_all(); // This doesn't get numbers in current entry...
 
         let y_str = num_to_string(ds, &st.1);
-        self.draw_one_line(Some(y_str), DisplayLine::Y);
+        self.draw_one_stack_line(Some(y_str), DisplayLine::Y);
         let z_str = num_to_string(ds, &st.2);
-        self.draw_one_line(Some(z_str), DisplayLine::Z);
+        self.draw_one_stack_line(Some(z_str), DisplayLine::Z);
         let t_str = num_to_string(ds, &st.3);
-        self.draw_one_line(Some(t_str), DisplayLine::T);
+        self.draw_one_stack_line(Some(t_str), DisplayLine::T);
         let mut x_str: String<EDIT_LENGTH>; // = String::new();
         if entry_line.is_some() {
             // We have a string already
@@ -232,7 +233,7 @@ impl<'a> DisplayStruct<'a> {
         } else {
             x_str = num_to_string(ds, &st.0);
         }
-        self.draw_one_line(Some(x_str), DisplayLine::X);
+        self.draw_one_stack_line(Some(x_str), DisplayLine::X);
 
         if self.annunciators.show_shifted_icon() {
             info!("\n\nshow_shifted_icon is true\n\n");
@@ -349,7 +350,11 @@ impl<'a> DisplayStruct<'a> {
     /// ```
     /// self.draw_one_line(Some(y_str),  DisplayLine::Y );   
     /// ```
-    pub fn draw_one_line(&mut self, entry_line: Option<String<EDIT_LENGTH>>, target: DisplayLine) {
+    pub fn draw_one_stack_line(
+        &mut self,
+        entry_line: Option<String<EDIT_LENGTH>>,
+        target: DisplayLine,
+    ) {
         if entry_line.is_none() {
             info!("entry_line is none in dislay.draw_one_line");
             return;

@@ -200,14 +200,34 @@ impl Keyboard {
         }
 
         // Waiting for key pressed to be released - if this key is the same as previous, return none.
-        info!("\nOn entry to scan:\nkbd: shifted: {}", self.shifted);
         if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // 
             info!("kbd: current key state is row: {}, col: {}, shifted: {} same as previous", n_row, n_col, self.shifted);
             return None;
-        }  
+        }
+
+        // self.raw_key_state = Some((n_row, n_col, self.shifted));
+        
+        
+        
+        info!("\nOn entry to scan:\nkbd: shifted: {}", self.shifted);
+
+
+
+        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // 
+            info!("kbd: current key state is row: {}, col: {}, shifted: {} same as previous", n_row, n_col, self.shifted);
+            return None;
+        }  else {
+            info!("kbd: current key state is row: {}, col: {}, shifted: {} different from previous", n_row, n_col, self.shifted);
+            self.raw_key_state = Some((n_row, n_col, self.shifted));
+        }
+
+        info!("");
+// Key is released, so no doubling of key presses. Set the current key state to the new key state, and return the key name.
+
+
         self.raw_key_state = Some((n_row, n_col, self.shifted));
         
-        // Doesn't continue intil raw_key_state!= current key state
+        // Doesn't continue intil raw_key_state != current key state
         // At this point, we have a unique key, a row and column.
         // Only one key is pressed, so we can identify it uniquely
         // if it is Shift (the orange key), then set shifted.
@@ -217,7 +237,7 @@ impl Keyboard {
             if self.previous_key_code != Some(SHIFT_KEY_POSITION){
                 self.shifted = !self.shifted; 
                 self.annunciators.set_shifted(self.shifted);
-                if self.shifted {info!("kbd: ----- shifted")} else {info!("kbd: ----- NOT shifted")};
+                if self.shifted {info!("kbd: after reversing: ----- shifted")} else {info!("kbd: after reversing:----- NOT shifted")};
                 self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
                 return None;
             } else {

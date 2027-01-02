@@ -272,10 +272,11 @@ async fn main(_spawner: Spawner) {
 
                         state = State::Calculating;
                         let _ds: DisplayStyle = DisplayStyle::E(3);
+                        ç
                     }
                 }
             } else {
-                display.update_stack_display(None);
+                display.update_stack_display( None){
                 pico_led.set_level(Level::Low);
                 let line = line_edit.value();
                 info!(
