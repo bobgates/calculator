@@ -157,7 +157,7 @@ async fn main(_spawner: Spawner) {
         e_font,          //: MonoTextStyle<'a, BinaryColor>,
         number_style,
         angle_font,
-        annunciators,
+        &annunciators,
         // &mut stack_view
     );
     // display.display.reset(@mut )
@@ -236,7 +236,7 @@ async fn main(_spawner: Spawner) {
         // info!("Main: key pressed---------------> {}", key);
 
         if key == KeyName::OnOff {
-            display.set_on(!display.is_on());
+            // display.set_on(!display.is_on());
             continue;
         }
 
@@ -272,11 +272,10 @@ async fn main(_spawner: Spawner) {
 
                         state = State::Calculating;
                         let _ds: DisplayStyle = DisplayStyle::E(3);
-                        ç
                     }
                 }
             } else {
-                display.update_stack_display( None){
+                display.update_stack_display(None);
                 pico_led.set_level(Level::Low);
                 let line = line_edit.value();
                 info!(

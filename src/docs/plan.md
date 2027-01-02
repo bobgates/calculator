@@ -11,6 +11,15 @@ It then goes into a loop, forever:
 - if there are no key presses, delay and scan again.
 - Inside main is the state machine. It contains two states at the moment: *Entry* and *Calculating*. 
 
+
+## Keyboard entry
+- Any key gets acted on when it is released.
+- The shift key can only change the shift state.
+- When shift is activated, any key will deactivate it
+
+
+
+
 ## Line_edit
 
 Line edit only contains:

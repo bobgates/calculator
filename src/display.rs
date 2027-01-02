@@ -111,14 +111,13 @@ pub struct DisplayStruct<'a> {
         64,
         8,
     >,
-    on: bool,
     _reset_pin: Output<'a>,
     font: MonoTextStyle<'a, BinaryColor>,
     stack_names_font: MonoTextStyle<'a, BinaryColor>,
     e_font: MonoTextStyle<'a, BinaryColor>,
     number_style: DisplayStyle,
     angle_font: MonoTextStyle<'a, BinaryColor>,
-    annunciators: Annunciators,
+    annunciators: &'a Annunciators,
 }
 
 impl<'a> DisplayStruct<'a> {
@@ -145,7 +144,7 @@ impl<'a> DisplayStruct<'a> {
         e_font: MonoTextStyle<'a, BinaryColor>,
         number_style: DisplayStyle,
         angle_font: MonoTextStyle<'a, BinaryColor>,
-        annunciators: Annunciators,
+        annunciators: &'a Annunciators,
     ) -> Self {
         screen.reset(&mut _reset_pin, &mut Delay).unwrap();
         let num_str: String<20> = format!("{}", "Screen on").unwrap(); //Format!("{}".num);
@@ -191,10 +190,10 @@ impl<'a> DisplayStruct<'a> {
         // self.display.flush().unwrap();
     }
 
-    pub fn is_on(&self) -> bool {
-        self.on
-        //  true
-    }
+    // pub fn is_on(&self) -> bool {
+    //     self.on
+    //     //  true
+    // }
 
     /// Takes an option to an entry line. If you want to show characters
     /// being added, send the growing string in the option. If you want to

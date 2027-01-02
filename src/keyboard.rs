@@ -146,8 +146,8 @@ pub struct Keyboard{
     shift_already_on: bool,
     // 
 
-    previous_key_code: Option<(usize, usize)>,
-    current_key_code: Option<(usize, usize)>,
+    previous_key_code: Option<(usize, usize, bool)>,
+    current_key_code: Option<(usize, usize, bool)>,
     previous_key: Option<KeyName>,
     current_key: Option<KeyName>,
     raw_key_state: Option<(usize, usize, bool)>, //rows, cols, shift
@@ -168,6 +168,28 @@ impl Keyboard {
             raw_key_state: None,
             annunciators: Annunciators::new(),
         }
+    }
+
+    pub fn get_key(&mut self, ) -> Option<KeyName> {
+        match self.raw_key_state  {
+            Some((row, col, shifted)) => {
+                self.previous_key_code = self.current_key_code;
+                self.previous_key = self.current_key;
+                self.current_key_code = Some((row, col, shifted));
+                self.current_key = if shifted {
+                    Some(SHIFTED_ROW_COL_MAP[row][col])
+                } else {
+                    Some(ROW_COL_MAP[row][col])
+                };
+            }
+            None => {
+                self.previous_key_code = self.current_key_code;
+                self.previous_key = self.current_key;
+                self.current_key_code = None;
+                self.current_key = None;
+            }
+        }
+        self.current_key
     }
 
  //******************************************************************************** */
@@ -194,85 +216,110 @@ impl Keyboard {
             col.set_low();
         }
         if down_count != 1 {                // If none or more than one key are pressed, ignore
-            self.current_key_code=None;
-            self.current_key=None;
+            self.current_key_code = None;
+            self.current_key = None;
             return None;    
         }
 
-        // Waiting for key pressed to be released - if this key is the same as previous, return none.
-        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // 
-            info!("kbd: current key state is row: {}, col: {}, shifted: {} same as previous", n_row, n_col, self.shifted);
-            return None;
-        }
 
-        // self.raw_key_state = Some((n_row, n_col, self.shifted));
-        
-        
-        
-        info!("\nOn entry to scan:\nkbd: shifted: {}", self.shifted);
+// Here I have a key that can be processed. It has the row and column, and the shifted status. 
 
-
-
-        if self.raw_key_state == Some((n_row, n_col, self.shifted)){  // 
-            info!("kbd: current key state is row: {}, col: {}, shifted: {} same as previous", n_row, n_col, self.shifted);
-            return None;
-        }  else {
-            info!("kbd: current key state is row: {}, col: {}, shifted: {} different from previous", n_row, n_col, self.shifted);
-            self.raw_key_state = Some((n_row, n_col, self.shifted));
-        }
-
-        info!("");
-// Key is released, so no doubling of key presses. Set the current key state to the new key state, and return the key name.
-
-
-        self.raw_key_state = Some((n_row, n_col, self.shifted));
-        
-        // Doesn't continue intil raw_key_state != current key state
-        // At this point, we have a unique key, a row and column.
-        // Only one key is pressed, so we can identify it uniquely
-        // if it is Shift (the orange key), then set shifted.
-
-        // Deal with shift key
         if (n_row, n_col) == SHIFT_KEY_POSITION  {     // Shift key has been pressed     
-            if self.previous_key_code != Some(SHIFT_KEY_POSITION){
+            if self.previous_key_code.map(|(row, col, _)| (row, col)) != Some(SHIFT_KEY_POSITION){
                 self.shifted = !self.shifted; 
                 self.annunciators.set_shifted(self.shifted);
                 if self.shifted {info!("kbd: after reversing: ----- shifted")} else {info!("kbd: after reversing:----- NOT shifted")};
-                self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
+                self.current_key_code = Some((n_row, n_col, self.shifted)); // shift key
                 return None;
             } else {
                 info!("kbd: Shift key already pressed - returning None");
                 return None;
             }    
         }
-        // Then pick the keyboard mapping depending on
-        // whether shift is active or not
-        let key = if self.shifted {
-            info!("kbd: Fetching SHIFTED key__________________");
-            self.shifted=false;
-            self.shift_already_on = true;
-            self.annunciators.set_shifted(false);
-            self.current_key_code = None;
-            // rc = (Some(n_row), Some(n_col));
-            Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
-        } else {
-            if self.shift_already_on {
-                info!("kbd: Shift already on - returning None");
-                None
-            } else {
-                info!("kbd: Fetching UNSHIFTED key________________");        
-                Some( ROW_COL_MAP[n_row][n_col])
-            }
-        };
+
+        // self.current_key = if self.shifted {
+        //     Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+        // } else {
+        //     Some(ROW_COL_MAP[n_row][n_col])
+        // };
+
+
+        info!("kbd: current key state is row: {}, col: {}, shifted: {}", n_row, n_col, self.shifted);
+
+
+
+        // self.raw_key_state = Some((n_row, n_col, self.shifted));
+
+        return None;
+        // return self.get_key();
+    }
+
+
+
+
+//                 info!("Made it here");
+
+//             self.raw_key_state = Some((n_row, n_col, self.shifted));
+//             info!("kbd: current key state is row: {}, col: {}, shifted: {}", n_row, n_col, self.shifted);
+//         }
+// /        // self.raw_key_state = Some((n_row, n_col, self.shifted));
+
+//         self.current_key = if self.shifted {
+//             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+//         } else {
+//             Some(ROW_COL_MAP[n_row][n_col])
+//         };
+
+
+//         info!("Current key is {}", self.current_key.unwrap());
+        
+        
+//         // Doesn't continue until raw_key_state != current key state
+//         // At this point, we have a unique key, a row and column.
+//         // Only one key is pressed, so we can identify it uniquely
+//         // if it is Shift (the orange key), then set shifted.
+
+//         // Deal with shift key
+//         if (n_row, n_col) == SHIFT_KEY_POSITION  {     // Shift key has been pressed     
+//             if self.previous_key_code != Some(SHIFT_KEY_POSITION){
+//                 self.shifted = !self.shifted; 
+//                 self.annunciators.set_shifted(self.shifted);
+//                 if self.shifted {info!("kbd: after reversing: ----- shifted")} else {info!("kbd: after reversing:----- NOT shifted")};
+//                 self.current_key_code = Some(SHIFT_KEY_POSITION); // shift key
+//                 return None;
+//             } else {
+//                 info!("kbd: Shift key already pressed - returning None");
+//                 return None;
+//             }    
+//         }
+//         // Then pick the keyboard mapping depending on
+//         // whether shift is active or not
+//         let key = if self.shifted {
+//             info!("kbd: Fetching SHIFTED key__________________");
+//             self.shifted=false;
+//             self.shift_already_on = true;
+//             self.annunciators.set_shifted(false);
+//             self.current_key_code = None;
+//             // rc = (Some(n_row), Some(n_col));
+//             Some(SHIFTED_ROW_COL_MAP[n_row][n_col])
+//         } else {
+//             if self.shift_already_on {
+//                 info!("kbd: Shift already on - returning None");
+//                 None
+//             } else {
+//                 info!("kbd: Fetching UNSHIFTED key________________");        
+//                 Some( ROW_COL_MAP[n_row][n_col])
+//             }
+//         };
     
-        if self.current_key == key {
-            info!("kbd: self.current_key is {}", key);
-            return None;        // Need to unpress key before pressing again to get two keys
-        }
-        self.current_key = key;
-        key
-    }     
-}
+//         if self.current_key == key {
+//             info!("kbd: self.current_key is {}", key);
+//             return None;        // Need to unpress key before pressing again to get two keys
+//         }
+//         self.current_key = key;
+//         key
+}     
+
 
 
 
